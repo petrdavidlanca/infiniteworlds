@@ -112,6 +112,9 @@ Messages: {
 	WormholeSameTeam: 你必须处于同一队伍才能使用虫洞药水！
 	WormholedTo: "{0} 使用虫洞药水传送到了 {1} 身边。"
 	GeneratingStrip: 正在生成新世界，请稍候...
+	GeneratingStripWithEstimate: 正在生成新世界，请稍候...（预计约 {0} 秒）
+	GeneratingMultipleStrips: 正在生成 {0} 个新世界，请稍候...
+	GeneratingMultipleStripsWithEstimate: 正在生成 {0} 个新世界，请稍候...（预计约 {1} 秒）
 	GeneratedStrip: 已生成大陆 #{0}{1} (X {2} 至 {3})。
 	PreGenProgress: "[{0}/{1}] 已预生成大陆 #{2} (X {3}..{4})。"
 	PreGenComplete: 预生成完成！在 {1} 秒内生成了 {0} 片大陆。
@@ -148,6 +151,7 @@ Commands: {
 		AlreadyQueued: "{0} 片大陆已在队列中（磁盘上已存在 {1} 片）。"
 		AlreadyGenerated: 所请求的 {0} 片大陆均已生成！
 		Queued: 已将 {0} 片新大陆加入后台预生成队列（{1} 片已存在）。使用 '/gen cancel' 停止。
+		QueuedWithEstimate: 已将 {0} 片新大陆加入后台预生成队列（{1} 片已存在，预计约 {2} 秒）。使用 '/gen cancel' 停止。
 	}
 
 	Stats: {

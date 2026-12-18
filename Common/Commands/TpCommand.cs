@@ -44,12 +44,12 @@ namespace infiniteworlds
                 }
             }
 
-            bool needsWorldGen = InfinityWorldSystem.DoesTeleportRequireNewWorldGen(targetGlobalX);
+            int newWorldsNeeded = InfinityWorldSystem.CountNewWorldsRequiredForTeleport(targetGlobalX);
 
             if (Main.netMode == NetmodeID.Server && partyWarp)
             {
-                if (needsWorldGen)
-                    InfinityWorldSystem.ScheduleDeferredTeleport(() => ExecuteServerPartyWarp(targetGlobalX, explicitY));
+                if (newWorldsNeeded > 0)
+                    InfinityWorldSystem.ScheduleDeferredTeleport(() => ExecuteServerPartyWarp(targetGlobalX, explicitY), newWorldsNeeded);
                 else
                     ExecuteServerPartyWarp(targetGlobalX, explicitY);
                 return;
@@ -71,14 +71,14 @@ namespace infiniteworlds
             int playerWhoAmI = player.whoAmI;
             if (Main.netMode == NetmodeID.Server)
             {
-                if (needsWorldGen)
+                if (newWorldsNeeded > 0)
                 {
                     InfinityWorldSystem.ScheduleDeferredTeleport(() =>
                     {
                         Player p = Main.player[playerWhoAmI];
                         if (p != null && p.active && !p.dead)
                             ExecuteServerSoloWarp(caller, p, targetGlobalX, explicitY);
-                    });
+                    }, newWorldsNeeded);
                 }
                 else
                 {
@@ -88,14 +88,14 @@ namespace infiniteworlds
             }
 
             // Singleplayer
-            if (needsWorldGen)
+            if (newWorldsNeeded > 0)
             {
                 InfinityWorldSystem.ScheduleDeferredTeleport(() =>
                 {
                     Player p = Main.LocalPlayer;
                     if (p != null && p.active && !p.dead)
                         ExecuteSinglePlayerWarp(caller, p, targetGlobalX, explicitY);
-                });
+                }, newWorldsNeeded);
             }
             else
             {

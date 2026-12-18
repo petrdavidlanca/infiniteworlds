@@ -521,14 +521,64 @@ namespace infiniteworlds
             _suppressGenStartAnnouncement = false;
         }
 
+        private const int MaxStoredGenDurationSamples = 200;
+
+        internal static void RecordStripGenerationDuration(double seconds)
+        {
+            if (!double.IsFinite(seconds) || seconds <= 0.01)
+                return;
+
+            if (StripGenDurationsSeconds.Count >= MaxStoredGenDurationSamples)
+                StripGenDurationsSeconds.RemoveAt(0);
+
+            StripGenDurationsSeconds.Add((float)seconds);
+        }
+
+        internal static bool TryGetMedianWorldGenSeconds(out double medianSeconds)
+        {
+            int count = StripGenDurationsSeconds.Count;
+            if (count == 0)
+            {
+                medianSeconds = 0.0;
+                return false;
+            }
+
+            float[] sorted = StripGenDurationsSeconds.ToArray();
+            Array.Sort(sorted);
+            medianSeconds = (count & 1) == 1
+                ? sorted[count / 2]
+                : (sorted[count / 2 - 1] + sorted[count / 2]) * 0.5;
+            return true;
+        }
+
+        internal static void BroadcastGeneratingStripNotice(int worldCount = 1)
+        {
+            int count = Math.Max(1, worldCount);
+            if (TryGetMedianWorldGenSeconds(out double medianSeconds))
+            {
+                double estSeconds = Math.Max(0.1, medianSeconds * count);
+                string estText = $"{estSeconds:F1}";
+                if (count == 1)
+                    BroadcastLocalized("Messages.GeneratingStripWithEstimate", Color.Yellow, estText);
+                else
+                    BroadcastLocalized("Messages.GeneratingMultipleStripsWithEstimate", Color.Yellow, count, estText);
+                return;
+            }
+
+            if (count == 1)
+                BroadcastLocalized("Messages.GeneratingStrip", Color.Yellow);
+            else
+                BroadcastLocalized("Messages.GeneratingMultipleStrips", Color.Yellow, count);
+        }
+
         /// <summary>
-        /// Checks whether centering a window around targetGlobalX will require generating at least one
-        /// ungenerated strip on disk (used by /tp to render the pre-freeze chat notice first).
+        /// Counts how many distinct ungenerated worlds centering a window around targetGlobalX will require
+        /// generating on disk (used by /tp to render the pre-freeze chat notice with an accurate time estimate).
         /// </summary>
-        internal static bool DoesTeleportRequireNewWorldGen(int targetGlobalX)
+        internal static int CountNewWorldsRequiredForTeleport(int targetGlobalX)
         {
             if (!AllowNewContinentGeneration)
-                return false;
+                return 0;
 
             int targetSlice = Math.Clamp(targetGlobalX / SliceWidth, 0, TotalSlices - 1);
             int halfSlices = WindowSlices / 2;
@@ -536,28 +586,34 @@ namespace infiniteworlds
                 ? WrapGlobalSlice(targetSlice - halfSlices)
                 : Math.Clamp(targetSlice - halfSlices, 0, TotalSlices - WindowSlices);
 
+            int missingCount = 0;
+            int lastStrip = -1;
             for (int offset = 0; offset < WindowSlices; offset++)
             {
                 int stripId = GetStripId(WrapGlobalSlice(origin + offset));
+                if (stripId == lastStrip)
+                    continue;
+                lastStrip = stripId;
+
                 if (!IsStripAlreadyOnDisk(stripId))
-                    return true;
+                    missingCount++;
             }
 
-            return false;
+            return missingCount;
         }
 
         /// <summary>
-        /// Announces "Generating a new world, please wait..." and defers the teleport action by 2-3 frames
-        /// so the chat message renders visibly on screen before WorldGen blocks the main thread.
+        /// Announces the world generation notice (with estimated time in seconds) and defers the teleport
+        /// action by 2-3 frames so the chat message renders visibly on screen before WorldGen blocks the main thread.
         /// </summary>
-        internal static void ScheduleDeferredTeleport(Action teleportAction)
+        internal static void ScheduleDeferredTeleport(Action teleportAction, int worldCount = 1)
         {
             if (teleportAction == null)
                 return;
 
             _pendingDeferredTeleport = teleportAction;
             _pendingDeferredTeleportDelayTicks = Main.netMode == NetmodeID.Server ? 3 : 2;
-            BroadcastLocalized("Messages.GeneratingStrip", Color.Yellow);
+            BroadcastGeneratingStripNotice(worldCount);
         }
 
         private static void ScheduleLiveStripGeneration(int stripId)
@@ -569,7 +625,7 @@ namespace infiniteworlds
             // Give Singleplayer 2 frames to render the chat notice before WorldGen blocks the main thread,
             // and Dedicated/Host servers 3 ticks so clients receive and display the packet first.
             _pendingLiveGenDelayTicks = Main.netMode == NetmodeID.Server ? 3 : 2;
-            BroadcastLocalized("Messages.GeneratingStrip", Color.Yellow);
+            BroadcastGeneratingStripNotice(1);
         }
 
         private static bool ProcessPendingLiveStripGeneration()
@@ -637,8 +693,10 @@ namespace infiniteworlds
 
             if (notifyPlayer && announceStart && !_suppressGenStartAnnouncement)
             {
-                BroadcastLocalized("Messages.GeneratingStrip", Color.Yellow);
+                BroadcastGeneratingStripNotice(1);
             }
+
+            Stopwatch stripGenSw = Stopwatch.StartNew();
 
             LiveTileBufferBackup liveTileBackup = null;
             Chest[] savedChests = Main.chest;
@@ -884,6 +942,8 @@ namespace infiniteworlds
 
             if (generatedSuccessfully)
             {
+                stripGenSw.Stop();
+                RecordStripGenerationDuration(stripGenSw.Elapsed.TotalSeconds);
                 StripMetadataSystem.RecordStrip(stripId, genIsCrimson, flavor, genHasDungeon, genDungeonGlobalX, genDungeonY, broadcast: broadcastMetadata);
 
                 if (notifyPlayer)

@@ -70,7 +70,15 @@ namespace infiniteworlds
                 return;
             }
 
-            caller.Reply(ModLocalization.Format("Commands.Gen.Queued", queued, alreadyExisted), Color.LightSkyBlue);
+            if (InfinityWorldSystem.TryGetMedianWorldGenSeconds(out double medianSeconds))
+            {
+                double estTotal = Math.Max(0.1, medianSeconds * queued);
+                caller.Reply(ModLocalization.Format("Commands.Gen.QueuedWithEstimate", queued, alreadyExisted, $"{estTotal:F1}"), Color.LightSkyBlue);
+            }
+            else
+            {
+                caller.Reply(ModLocalization.Format("Commands.Gen.Queued", queued, alreadyExisted), Color.LightSkyBlue);
+            }
         }
     }
 }

@@ -112,6 +112,9 @@ Messages: {
 	WormholeSameTeam: Você precisa estar na mesma equipe para usar uma Poção de Buraco de Minhoca!
 	WormholedTo: "{0} teleportou até {1} por buraco de minhoca."
 	GeneratingStrip: Gerando um novo mundo, aguarde...
+	GeneratingStripWithEstimate: Gerando um novo mundo, aguarde... (aprox. ~{0}s)
+	GeneratingMultipleStrips: Gerando {0} novos mundos, aguarde...
+	GeneratingMultipleStripsWithEstimate: Gerando {0} novos mundos, aguarde... (aprox. ~{1}s)
 	GeneratedStrip: Faixa #{0}{1} gerada (X {2} a {3}).
 	PreGenProgress: "[{0}/{1}] Faixa #{2} pré-gerada (X {3}..{4})."
 	PreGenComplete: Pré-geração concluída! {0} faixa(s) gerada(s) em {1}s.
@@ -148,6 +151,7 @@ Commands: {
 		AlreadyQueued: "{0} faixa(s) já estão na fila ({1} já existem no disco)."
 		AlreadyGenerated: Todas as {0} faixa(s) solicitadas já foram geradas!
 		Queued: "{0} nova(s) faixa(s) na fila de pré-geração em segundo plano ({1} já existiam). Use '/gen cancel' para parar."
+		QueuedWithEstimate: "{0} nova(s) faixa(s) na fila de pré-geração em segundo plano ({1} já existiam, aprox. ~{2}s). Use '/gen cancel' para parar."
 	}
 
 	Stats: {

@@ -112,6 +112,9 @@ Messages: {
 	WormholeSameTeam: Ihr müsst im selben Team sein, um einen Wurmlochtrank zu verwenden!
 	WormholedTo: "{0} hat sich per Wurmloch zu {1} teleportiert."
 	GeneratingStrip: Neue Welt wird generiert, bitte warten...
+	GeneratingStripWithEstimate: Neue Welt wird generiert, bitte warten... (ca. ~{0}s)
+	GeneratingMultipleStrips: "{0} neue Welten werden generiert, bitte warten..."
+	GeneratingMultipleStripsWithEstimate: "{0} neue Welten werden generiert, bitte warten... (ca. ~{1}s)"
 	GeneratedStrip: Abschnitt #{0}{1} generiert (X {2} bis {3}).
 	PreGenProgress: "[{0}/{1}] Abschnitt #{2} vorgeneriert (X {3}..{4})."
 	PreGenComplete: Vorgenerierung abgeschlossen! {0} Abschnitt(e) in {1}s generiert.
@@ -148,6 +151,7 @@ Commands: {
 		AlreadyQueued: "{0} Abschnitt(e) sind bereits in der Warteschlange ({1} existieren bereits auf der Festplatte)."
 		AlreadyGenerated: Alle {0} angeforderten Abschnitte wurden bereits generiert!
 		Queued: "{0} neue(r) Abschnitt(e) für die Hintergrund-Vorgenerierung eingereiht ({1} existierten bereits). Nutze '/gen cancel' zum Abbrechen."
+		QueuedWithEstimate: "{0} neue(r) Abschnitt(e) für die Hintergrund-Vorgenerierung eingereiht ({1} existierten bereits, ca. ~{2}s). Nutze '/gen cancel' zum Abbrechen."
 	}
 
 	Stats: {

@@ -112,6 +112,9 @@ Messages: {
 	WormholeSameTeam: Musisz być w tej samej drużynie, aby użyć Mikstury tunelu czasoprzestrzennego!
 	WormholedTo: "{0} przeniósł się do {1} tunelem czasoprzestrzennym."
 	GeneratingStrip: Generowanie nowego świata, proszę czekać...
+	GeneratingStripWithEstimate: Generowanie nowego świata, proszę czekać... (ok. ~{0}s)
+	GeneratingMultipleStrips: Generowanie {0} nowych światów, proszę czekać...
+	GeneratingMultipleStripsWithEstimate: Generowanie {0} nowych światów, proszę czekać... (ok. ~{1}s)
 	GeneratedStrip: Wygenerowano pas #{0}{1} (X od {2} do {3}).
 	PreGenProgress: "[{0}/{1}] Wstępnie wygenerowano pas #{2} (X {3}..{4})."
 	PreGenComplete: Pregeneracja zakończona! Wygenerowano pasów: {0} w {1}s.
@@ -148,6 +151,7 @@ Commands: {
 		AlreadyQueued: "{0} pas(y) są już w kolejce ({1} już istnieje na dysku)."
 		AlreadyGenerated: Wszystkie {0} żądane pasy są już wygenerowane!
 		Queued: Dodano {0} nowych pasów do kolejki pregeneracji w tle ({1} już istniało). Użyj '/gen cancel', aby zatrzymać.
+		QueuedWithEstimate: Dodano {0} nowych pasów do kolejki pregeneracji w tle ({1} już istniało, ok. ~{2}s). Użyj '/gen cancel', aby zatrzymać.
 	}
 
 	Stats: {

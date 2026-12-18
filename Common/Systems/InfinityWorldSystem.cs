@@ -87,6 +87,7 @@ namespace infiniteworlds
 
         // Incremental /gen queue state
         private static readonly Queue<int> PreGenStripQueue = new();
+        private static readonly List<float> StripGenDurationsSeconds = new();
         private static int _preGenTotalQueued;
         private static int _preGenCompleted;
         private static int _preGenCooldownTicks;
@@ -610,6 +611,7 @@ namespace infiniteworlds
             _hudLastCulture = null;
             _hudCachedText = string.Empty;
             GeneratedStrips.Clear();
+            StripGenDurationsSeconds.Clear();
             BlendedSeams.Clear();
             BlendedLoopSeams.Clear();
             Clusters = CreateUnifiedClusters(21, 0);
@@ -666,6 +668,7 @@ namespace infiniteworlds
             ResetBackgroundParallaxOffset();
             Array.Clear(TetherWarnCooldown, 0, TetherWarnCooldown.Length);
             GeneratedStrips.Clear();
+            StripGenDurationsSeconds.Clear();
             BlendedSeams.Clear();
             BlendedLoopSeams.Clear();
             TownNpcRegistrySystem.Clear();
@@ -813,6 +816,7 @@ namespace infiniteworlds
             tag["MasterSeed"] = MasterSeed;
             tag["MasterOceanLevelY"] = MasterOceanLevelY;
             tag["GeneratedStrips"] = new List<int>(GeneratedStrips);
+            tag["StripGenDurationsSeconds"] = new List<float>(StripGenDurationsSeconds);
             tag["BlendedSeams"] = new List<int>(BlendedSeams);
             tag["SeamBlendVersion"] = CurrentSeamBlendVersion;
 
@@ -853,6 +857,16 @@ namespace infiniteworlds
             GeneratedStrips.Clear();
             foreach (int s in tag.GetList<int>("GeneratedStrips"))
                 GeneratedStrips.Add(s);
+
+            StripGenDurationsSeconds.Clear();
+            if (tag.ContainsKey("StripGenDurationsSeconds"))
+            {
+                foreach (float sec in tag.GetList<float>("StripGenDurationsSeconds"))
+                {
+                    if (float.IsFinite(sec) && sec > 0.01f)
+                        StripGenDurationsSeconds.Add(sec);
+                }
+            }
 
             BlendedSeams.Clear();
             BlendedLoopSeams.Clear();
@@ -976,15 +990,18 @@ namespace infiniteworlds
         /// </summary>
         private static void HookGenerateWorld(On_WorldGen.orig_GenerateWorld orig, int seed, GenerationProgress customProgressObject)
         {
+            bool isMainWorldGen = !_isGeneratingStrip && !SubworldLibraryCompat.IsSubworldActive;
+            Stopwatch mainGenSw = isMainWorldGen ? Stopwatch.StartNew() : null;
+
             orig(seed, customProgressObject);
 
-            if (_isGeneratingStrip || SubworldLibraryCompat.IsSubworldActive)
+            if (!isMainWorldGen)
                 return;
 
-            FinalizeInfinityWorldAfterWorldGen();
+            FinalizeInfinityWorldAfterWorldGen(mainGenSw);
         }
 
-        private static void FinalizeInfinityWorldAfterWorldGen()
+        private static void FinalizeInfinityWorldAfterWorldGen(Stopwatch mainGenSw)
         {
             if (_isGeneratingStrip || SubworldLibraryCompat.IsSubworldActive)
                 return;
@@ -1019,6 +1036,11 @@ namespace infiniteworlds
             // Save the full uncut starting world (including both West and East Oceans) as StartStripId
             SaveStripSlicesFromCurrentBuffer(StartStripId, cropStartX: 0, sliceCount: StripSlices, cacheSlices: false);
             GeneratedStrips.Add(StartStripId);
+            if (mainGenSw != null)
+            {
+                mainGenSw.Stop();
+                RecordStripGenerationDuration(mainGenSw.Elapsed.TotalSeconds);
+            }
             StripMetadataSystem.RecordStrip(
                 StartStripId,
                 WorldGen.crimson,

@@ -112,6 +112,9 @@ Messages: {
 	WormholeSameTeam: Vous devez être dans la même équipe pour utiliser une Potion de trou de ver !
 	WormholedTo: "{0} s'est téléporté vers {1} via un trou de ver."
 	GeneratingStrip: Génération d'un nouveau monde, veuillez patienter...
+	GeneratingStripWithEstimate: Génération d'un nouveau monde, veuillez patienter... (env. ~{0}s)
+	GeneratingMultipleStrips: Génération de {0} nouveaux mondes, veuillez patienter...
+	GeneratingMultipleStripsWithEstimate: Génération de {0} nouveaux mondes, veuillez patienter... (env. ~{1}s)
 	GeneratedStrip: Bande #{0}{1} générée (X {2} à {3}).
 	PreGenProgress: "[{0}/{1}] Bande #{2} prégénérée (X {3}..{4})."
 	PreGenComplete: Prégénération terminée ! {0} bande(s) générée(s) en {1}s.
@@ -148,6 +151,7 @@ Commands: {
 		AlreadyQueued: "{0} bande(s) déjà en file d'attente ({1} existent déjà sur le disque)."
 		AlreadyGenerated: Toutes les {0} bande(s) demandées sont déjà générées !
 		Queued: "{0} nouvelle(s) bande(s) ajoutée(s) à la prégénération en arrière-plan ({1} existaient déjà). Utilisez '/gen cancel' pour arrêter."
+		QueuedWithEstimate: "{0} nouvelle(s) bande(s) ajoutée(s) à la prégénération en arrière-plan ({1} existaient déjà, env. ~{2}s). Utilisez '/gen cancel' pour arrêter."
 	}
 
 	Stats: {

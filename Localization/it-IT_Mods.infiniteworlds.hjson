@@ -112,6 +112,9 @@ Messages: {
 	WormholeSameTeam: Devi essere nella stessa squadra per usare una Pozione del wormhole!
 	WormholedTo: "{0} si è teletrasportato da {1} con un wormhole."
 	GeneratingStrip: Generazione di un nuovo mondo, attendere prego...
+	GeneratingStripWithEstimate: Generazione di un nuovo mondo, attendere prego... (circa ~{0}s)
+	GeneratingMultipleStrips: Generazione di {0} nuovi mondi, attendere prego...
+	GeneratingMultipleStripsWithEstimate: Generazione di {0} nuovi mondi, attendere prego... (circa ~{1}s)
 	GeneratedStrip: Generata fascia #{0}{1} (X da {2} a {3}).
 	PreGenProgress: "[{0}/{1}] Fascia #{2} pre-generata (X {3}..{4})."
 	PreGenComplete: Pre-generazione completata! Generate {0} fasce in {1}s.
@@ -148,6 +151,7 @@ Commands: {
 		AlreadyQueued: "{0} fasce sono già in coda ({1} esistono già su disco)."
 		AlreadyGenerated: Tutte le {0} fasce richieste sono già state generate!
 		Queued: Messe in coda {0} nuove fasce per la pre-generazione in background ({1} già esistenti). Usa '/gen cancel' per fermare.
+		QueuedWithEstimate: Messe in coda {0} nuove fasce per la pre-generazione in background ({1} già esistenti, circa ~{2}s). Usa '/gen cancel' per fermare.
 	}
 
 	Stats: {

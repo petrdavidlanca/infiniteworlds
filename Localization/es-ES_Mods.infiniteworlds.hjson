@@ -112,6 +112,9 @@ Messages: {
 	WormholeSameTeam: ¡Debes estar en el mismo equipo para usar una Poción de agujero de gusano!
 	WormholedTo: "{0} se teletransportó hacia {1} con un agujero de gusano."
 	GeneratingStrip: Generando un nuevo mundo, por favor espera...
+	GeneratingStripWithEstimate: Generando un nuevo mundo, por favor espera... (aprox. ~{0}s)
+	GeneratingMultipleStrips: Generando {0} nuevos mundos, por favor espera...
+	GeneratingMultipleStripsWithEstimate: Generando {0} nuevos mundos, por favor espera... (aprox. ~{1}s)
 	GeneratedStrip: Franja #{0}{1} generada (X {2} a {3}).
 	PreGenProgress: "[{0}/{1}] Franja #{2} pre-generada (X {3}..{4})."
 	PreGenComplete: ¡Pre-generación completa! Se generaron {0} franja(s) en {1}s.
@@ -148,6 +151,7 @@ Commands: {
 		AlreadyQueued: "{0} franja(s) ya están en cola ({1} ya existen en disco)."
 		AlreadyGenerated: ¡Las {0} franja(s) solicitadas ya están generadas!
 		Queued: En cola {0} nueva(s) franja(s) para pre-generación en segundo plano ({1} ya existían). Usa '/gen cancel' para detener.
+		QueuedWithEstimate: En cola {0} nueva(s) franja(s) para pre-generación en segundo plano ({1} ya existían, aprox. ~{2}s). Usa '/gen cancel' para detener.
 	}
 
 	Stats: {

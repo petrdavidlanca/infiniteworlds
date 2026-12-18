@@ -112,6 +112,9 @@ Messages: {
 	WormholeSameTeam: You must be on the same team to use a Wormhole Potion!
 	WormholedTo: "{0} wormholed to {1}."
 	GeneratingStrip: Generating a new world, please wait...
+	GeneratingStripWithEstimate: Generating a new world, please wait... (est. ~{0}s)
+	GeneratingMultipleStrips: Generating {0} new worlds, please wait...
+	GeneratingMultipleStripsWithEstimate: Generating {0} new worlds, please wait... (est. ~{1}s)
 	GeneratedStrip: Generated strip #{0}{1} (X {2} to {3}).
 	PreGenProgress: "[{0}/{1}] Pre-generated strip #{2} (X {3}..{4})."
 	PreGenComplete: Pre-generation complete! Generated {0} strip(s) in {1}s.
@@ -148,6 +151,7 @@ Commands: {
 		AlreadyQueued: "{0} strip(s) are already queued ({1} already exist on disk)."
 		AlreadyGenerated: All {0} requested strip(s) are already generated!
 		Queued: Queued {0} new strip(s) for background pre-generation ({1} already existed). Use '/gen cancel' to stop.
+		QueuedWithEstimate: Queued {0} new strip(s) for background pre-generation ({1} already existed, est. ~{2}s). Use '/gen cancel' to stop.
 	}
 
 	Stats: {
