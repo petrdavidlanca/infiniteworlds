@@ -16,11 +16,11 @@ Expands any Terraria world into an Infinite World.
 - **Working Oceans Everywhere** - Full Ocean music, backgrounds, enemies, fishing, Pylons, and Duke Fishron on every continent.
 - **Multiplayer Exploration** - Players can split up and explore different areas independently, with safe boss fights, loot, and chests.
 - **Mod Compatibility** - Works safely with modded blocks, structures, storage, and progression (see supported mods below).
-- **Global Pylons & Continent Atlas** - Fast-travel to any Pylon from the fullscreen map or Atlas bar, and name bases with Signs or `/namepylon`.
+- **Global Pylons & World Atlas** - Fast-travel to any Pylon from the fullscreen map or Atlas bar, name worlds with `/nameworld`, and name bases with Signs or `/namepylon`.
 - **Multiplayer Travel** - Warp to teammates anywhere in the world with Wormhole Potions or `/regroup`.
 - **Town NPCs & Dungeons** - Persistent Town NPC homes without duplicates and working Dungeons on every continent.
 - **Beds & Travel Items** - Full support for distant Beds, Magic Conch, Demon Conch, Shellphone, and Potion of Return.
-- **Full World Saving** - Saves your explored map, Chests, Signs, Mannequins, Racks, Item Frames, and modded storage.
+- **Full World Saving** - Saves your explored map, per-world biome backgrounds & Dryad Globe styles, Chests, Signs, Mannequins, Racks, Item Frames, and modded storage.
 - **Progression-Aware Worlds** - New Hardmode and post-boss continents generate Hallow & Evil biomes, Hardmode ores, Chlorophyte, and Life Fruit.
 - **Config & Variety** - Mid-game **Generate New Worlds** and **Loop World Edges** toggles, alternating Evil biomes and ore tiers, all 8 special seeds (0-100% chance), boss-fight generation pause, and idle server pre-generation.
 - **9 Languages** - English, German, Spanish, French, Italian, Polish, Portuguese (Brazil), Russian, and Simplified Chinese.

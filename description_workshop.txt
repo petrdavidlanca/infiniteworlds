@@ -8,11 +8,11 @@ Expands any Terraria world into an Infinite World.
 [*][b]Working Oceans Everywhere[/b] - Full Ocean music, backgrounds, enemies, fishing, Pylons, and Duke Fishron on every continent.
 [*][b]Multiplayer Exploration[/b] - Players can split up and explore different areas independently, with safe boss fights, loot, and chests.
 [*][b]Mod Compatibility[/b] - Works safely with modded blocks, structures, storage, and progression (see supported mods below).
-[*][b]Global Pylons & Continent Atlas[/b] - Fast-travel to any Pylon from the fullscreen map or Atlas bar, and name bases with Signs or [b]/namepylon[/b].
+[*][b]Global Pylons & World Atlas[/b] - Fast-travel to any Pylon from the fullscreen map or Atlas bar, name worlds with [b]/nameworld[/b], and name bases with Signs or [b]/namepylon[/b].
 [*][b]Multiplayer Travel[/b] - Warp to teammates anywhere in the world with Wormhole Potions or [b]/regroup[/b].
 [*][b]Town NPCs & Dungeons[/b] - Persistent Town NPC homes without duplicates and working Dungeons on every continent.
 [*][b]Beds & Travel Items[/b] - Full support for distant Beds, Magic Conch, Demon Conch, Shellphone, and Potion of Return.
-[*][b]Full World Saving[/b] - Saves your explored map, Chests, Signs, Mannequins, Racks, Item Frames, and modded storage.
+[*][b]Full World Saving[/b] - Saves your explored map, per-world biome backgrounds & Dryad Globe styles, Chests, Signs, Mannequins, Racks, Item Frames, and modded storage.
 [*][b]Progression-Aware Worlds[/b] - New Hardmode and post-boss continents generate Hallow & Evil biomes, Hardmode ores, Chlorophyte, and Life Fruit.
 [*][b]Config & Variety[/b] - Mid-game [b]Generate New Worlds[/b] and [b]Loop World Edges[/b] toggles, alternating Evil biomes and ore tiers, all 8 special seeds (0-100% chance), boss-fight generation pause, and idle server pre-generation.
 [*][b]Commands & Languages[/b] - [b]/towns[/b], [b]/regroup[/b], [b]/namepylon[/b], [b]/nameworld[/b], [b]/infinity[/b], [b]/tp[/b], [b]/gen[/b] in 9 languages (EN, DE, ES, FR, IT, PL, PT-BR, RU, ZH-Hans).
