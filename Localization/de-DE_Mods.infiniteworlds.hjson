@@ -1,0 +1,203 @@
+Configs: {
+	InfinityServerConfig: {
+		DisplayName: Infinite Worlds Servereinstellungen
+		HostOnlyError: Nur der Server-Host kann die Infinite Worlds-Servereinstellungen ändern.
+
+		Headers: {
+			WorldGeneration: Weltgenerierung & Fortschritt
+			Multiplayer: Mehrspieler & Verwaltung
+		}
+
+		AllowNewContinentGeneration: {
+			Label: Neue Welten generieren
+			Tooltip: Kann mitten im Spiel umgeschaltet werden. Wenn deaktiviert, werden keine neuen Kontinente über die bereits gespeicherten hinaus generiert.
+		}
+
+		LoopWorldEdges: {
+			Label: Weltenden miteinander verbinden (Loop)
+			Tooltip: Kann mitten im Spiel umgeschaltet werden. Verbindet das Ost- und Westende der Welt nahtlos wie einen Globus statt einer harten Wand. Wenn „Neue Welten generieren“ aus ist, wird über die vorhandenen Welten geloopt.
+		}
+
+		SpecialContinentChancePercent: {
+			Label: Chance auf Spezial-Seed-Kontinente (%)
+			Tooltip: Prozentuale Chance (0–100 %), dass entfernte Nicht-Spawn-Kontinente im Stil eines der 8 Spezial-Seeds (Drunk, Not the Bees, For the Worthy, Celebrationmk10, The Constant, No Traps, Don't Dig Up, Get Fixed Boi) generiert werden. 0 für reines Vanilla.
+		}
+
+		IdleAutoPreGenRadiusStrips: {
+			Label: Auto-Vorgenerierungsradius bei Leerlauf (Abschnitte)
+			Tooltip: Wenn 0 Spieler mit einem dedizierten Server verbunden sind, werden automatisch Abschnitte um den Spawn und Pylonen bis zu diesem Radius vorgeneriert. 0 zum Deaktivieren.
+		}
+
+		DeferStripGenDuringBoss: {
+			Label: Generierung während Bosskämpfen deaktivieren
+			Tooltip: Verhindert, dass Entdecker einen Generierungsruckler auslösen, während eine andere Region gegen einen Boss kämpft.
+		}
+
+		LargeWorldDenseClusters: {
+			Label: Dichte Regionen in großen Welten (5 Plätze)
+			Tooltip: Ermöglicht in großen Welten (8400x2400) bis zu 5 unabhängige Mehrspieler-Regionen (~1.500 Blöcke) statt 4 großer Regionen (~2.000 Blöcke).
+		}
+
+		RestrictAdminCommands: {
+			Label: /tp, /gen und '/regroup pull' auf Host/Konsole beschränken
+			Tooltip: Verhindert, dass Nicht-Host-Spieler Admin-Befehle im Überlebens-Mehrspieler nutzen. Im Einzelspieler immer voll verfügbar.
+		}
+
+		RegroupRequiresWormholePotion: {
+			Label: Wurmlochtrank für /regroup erforderlich
+			Tooltip: Wenn aktiviert, verbraucht /regroup beim Teleportieren zu einem Teammitglied 1 Wurmlochtrank aus dem Inventar.
+		}
+	}
+}
+
+HUD: {
+	Region: Region #{0}/{1}
+	PreGen: Vorgenerierung: {0}/{1}
+}
+
+Map: {
+	AtlasHeader: Kontinent-Atlas ({0} entdeckt)
+	West: Westen
+	East: Osten
+	ClickToTeleport: " — Zum Teleportieren klicken!"
+	StandNearPylon: " (Stelle dich neben einen Pylon zum Teleportieren)"
+	ClickToWormhole: " — Klicken für Wurmloch-Teleport!"
+	EdgePylonTooltip: "{0} (Abschnitt #{1}, X: {2}, {3} {4}, {5} NPCs)"
+	AtlasPylonTooltip: "{0} — Abschnitt #{1}, X: {2} ({3} NPCs){4}"
+	YourBedTooltip: Dein Bett — Abschnitt #{0} (X: {1})
+	DistantPlayerTooltip: "{0} (Abschnitt #{1}, X: {2}, {3} {4}){5}"
+	AtlasPlayerTooltip: "{0} (Abschnitt #{1}){2}"
+	ContinentTooltip: Kontinent #{0} [{1}]  |  X: {2} bis {3}  |  {4} Pylon(e)
+	SpawnTag: Spawn
+	Crimson: Purpur
+	Corruption: Verderben
+	Explored: Erkundet
+}
+
+Pylons: {
+	Default: Pylon
+	Forest: Waldpylon
+	Jungle: Dschungelpylon
+	Hallow: Heiligtumspylon
+	Cavern: Höhlenpylon
+	Ocean: Ozeanpylon
+	Desert: Wüstenpylon
+	Snow: Schneepylon
+	Mushroom: Pilzpylon
+	Universal: Universalpylon
+}
+
+Messages: {
+	OnlyInfiniteWorld: Dieser Befehl funktioniert nur in einer Infinite World.
+	AdminRestricted: /{0} ist durch die Serverkonfiguration auf den Server-Host/die Konsole beschränkt.
+	Usage: Verwendung: {0}
+	BossGenDeferred: Grenzgenerierung pausiert, während in einer anderen Region ein Boss aktiv ist!
+	RegionEntered: Du hast die unabhängige Erkundungsregion #{0}/{1} betreten.
+	AllRegionsOccupied: Alle {0} unabhängigen Erkundungsregionen sind belegt. Sammle dich mit einem Teammitglied, um weiterzureisen!
+	AllRegionsOccupiedPylon: Alle {0} Erkundungsregionen sind derzeit belegt. Sammle dich mit einem Teammitglied, um zu diesem Pylon zu reisen!
+	AllRegionsOccupiedWarp: Alle {0} Erkundungsregionen sind derzeit belegt. Teleport zu „{1}“ nicht möglich.
+	AllRegionsOccupiedReturn: Alle {0} Erkundungsregionen sind derzeit belegt. Rückkehrportal kann nicht geöffnet werden!
+	WormholeSameTeam: Ihr müsst im selben Team sein, um einen Wurmlochtrank zu verwenden!
+	WormholedTo: "{0} hat sich per Wurmloch zu {1} teleportiert."
+	GeneratingStrip: Neue Welt wird generiert, bitte warten...
+	GeneratedStrip: Abschnitt #{0}{1} generiert (X {2} bis {3}).
+	PreGenProgress: "[{0}/{1}] Abschnitt #{2} vorgeneriert (X {3}..{4})."
+	PreGenComplete: Vorgenerierung abgeschlossen! {0} Abschnitt(e) in {1}s generiert.
+	PreGenCancelled: "{0} verbleibende vorgenerierte Abschnitt(e) abgebrochen."
+	MagicConchWarp: Zu Abschnitt #{0}, {1}-Ozean teleportiert (X: {2}).
+	TargetOcean: Ozean
+	TargetWorldSpawn: Welt-Spawn
+	BedBrokenFallback: Dein entferntes Bett wurde zerstört! Zurück zum Welt-Spawn.
+	SpawnedNearTeammateBed: Alle {0} Regionen sind belegt — bei {1} gespawnt statt bei deinem Bett (Abschnitt #{2}, X: {3}).
+	SpawnedNearTeammate: Alle {0} Regionen sind belegt — bei {1} gespawnt.
+	PylonDeadError: Du kannst das Pylon-Netzwerk nicht benutzen, solange du tot bist.
+	PylonUnavailable: Ziel-Pylon kann derzeit nicht verwendet werden.
+	PylonNearbyUnavailable: Pylon in der Nähe kann derzeit nicht verwendet werden.
+	PylonNotFound: Dieser Pylon wurde im globalen Register nicht gefunden.
+	PylonRemoved: Dieser Pylon existiert nicht mehr und wurde aus dem Netzwerk entfernt.
+	PylonTeleported: Zu {0} teleportiert (X: {1}, Abschnitt #{2}){3}.
+	RenameMustBeAlive: Du musst am Leben sein, um einen Pylon umzubenennen.
+	RenameNoRegion: Deine aktive Weltregion konnte nicht gefunden werden.
+	RenameStandCloser: Stelle dich innerhalb von 15 Blöcken zu einem Pylon, um ihn umzubenennen.
+	RenameCleared: Eigener Name gelöscht. Der Pylon heißt jetzt „{0}“.
+	RenameSuccess: Pylon umbenannt in „{0}“.
+}
+
+Commands: {
+	Gen: {
+		Description: Generiert entfernte Weltabschnitte vor, um Ruckler beim Erkunden zu vermeiden.
+		NoTask: Derzeit läuft keine Vorgenerierung.
+		Disabled: Die Generierung neuer Kontinente ist derzeit in der Serverkonfiguration deaktiviert.
+		InvalidCount: Ungültige Abschnittsanzahl. Verwende eine positive Zahl bis 100 (z. B. /gen 5 east).
+		UnknownDir: Unbekannte Richtung „{0}“. Verwendung: {1}
+		AlreadyQueued: "{0} Abschnitt(e) sind bereits in der Warteschlange ({1} existieren bereits auf der Festplatte)."
+		AlreadyGenerated: Alle {0} angeforderten Abschnitte wurden bereits generiert!
+		Queued: "{0} neue(r) Abschnitt(e) für die Hintergrund-Vorgenerierung eingereiht ({1} existierten bereits). Nutze '/gen cancel' zum Abbrechen."
+	}
+
+	Stats: {
+		Description: Zeigt Diagnoseinfos zu Speicher, Cache, Regionen und Fortschritt von Infinite Worlds.
+		UnknownSubcommand: Unbekannter Unterbefehl „{0}“. Verwendung: {1}
+		Header: === Infinite Worlds Diagnose ===
+		WorldSize: Weltgröße: {0} | Gesamtbreite: {1} Blöcke ({2} Abschnitte)
+		GeneratedStrips: Generierte Abschnitte: {0} ({1} erfasst) | Slice-Dateien: {2} ({3} MB)
+		RamCache: RAM-Slice-Cache: {0} Slices | Ausstehende Schreibvorgänge: {1}
+		MpMode: Mehrspielermodus: {0}
+		Registries: Pylonen: {0} | Stadt-NPCs: {1}
+		Progression: Abschnitts-Upgradestufe: {0}
+		ModeSplit: Geteilt ({0}/{1} aktive Regionen)
+		ModeUnified: Vereint (1 gemeinsames Fenster; teilt automatisch bis zu {0} Regionen)
+		PreHardmode: Pre-Hardmode
+		Hardmode: Hardmode ({0} Altäre zerstört)
+		PostMech: Post-Mech (Grünalgenerz & Lebensfrüchte)
+		PostPlantera: Post-Plantera (Vollständig)
+	}
+
+	NamePylon: {
+		Description: Benennt den Pylon in deiner Nähe um (oder löscht den eigenen Namen).
+		EmptyLabel: Der Name darf nicht leer sein. Verwendung: {0}
+	}
+
+	Regroup: {
+		Description: Teleportiert dich zu einem Teammitglied überall in der Infinite World oder holt alle zu dir.
+		MpOnly: /regroup wird nur im Mehrspielermodus benötigt.
+		MustBeAlive: Du musst am Leben sein, um dich zu sammeln.
+		NoTeammates: Keine anderen aktiven Spieler zum Sammeln gefunden.
+		PullRestricted: Nur der Server-Host kann '/regroup pull' verwenden.
+		PulledParty: "{0} hat {1} Spieler zu sich geholt!"
+		RequiresWormhole: Du benötigst einen Wurmlochtrank im Inventar, um /regroup zu nutzen (Servereinstellung).
+		PlayerNotFound: Kein aktiver Spieler passend zu „{0}“ gefunden.
+		RegroupedTo: "{0} hat sich bei {1} gesammelt!"
+	}
+
+	Towns: {
+		Description: Listet alle registrierten Pylonen, Stadt-NPCs und aktiven Mehrspieler-Regionen auf.
+		UnknownFilter: Unbekannter Filter „{0}“. Verwendung: {1}
+		RegionsHeader: === Aktive Erkundungsregionen ({0}) ===
+		PylonsHeader: === Globale Pylonen ({0}) ===
+		NoPylons: Derzeit sind keine Pylonen registriert.
+		NpcsHeader: === Registrierte Stadt-NPCs ({0}) ===
+		NoNpcs: Derzeit sind keine Stadt-NPCs registriert.
+		NothingRegistered: Derzeit sind keine Pylonen oder Stadt-NPCs registriert.
+		Loaded: Geladen
+		Unloaded: Entladen
+		Homeless: Obdachlos
+		HomeY: Zuhause Y: {0}
+		Empty: leer
+		StripSingle: Abschnitt #{0}
+		StripRange: Abschnitte #{0}-#{1}
+		RegionLine: "  Region #{0}: X {1}..{2} ({3}) — {4}"
+	}
+
+	Tp: {
+		Description: Teleportiert zu einer beliebigen globalen X-Koordinate (0 = Welt-Spawn, negativ = Westen, positiv = Osten).
+		InvalidX: Ungültige X-Koordinate „{0}“. Verwendung: {1}
+		InvalidArg: Ungültiges Argument „{0}“. Verwendung: {1}
+		UngeneratedDisabled: Abschnitt #{0} wurde noch nicht generiert und die Generierung neuer Kontinente ist deaktiviert.
+		ConsoleHint: Verwende in der Konsole '/tp <globalX> [tileY] all', um alle Spieler zu bewegen.
+		MustBeAlive: Du musst am Leben sein, um dich zu teleportieren.
+		AllOccupied: Alle {0} Erkundungsregionen sind derzeit belegt. Nutze '/tp <x> all' für die gesamte Gruppe oder sammle dich mit einem Teammitglied!
+		PartyTeleported: Gruppe zu Global X: {0}, Y: {1} teleportiert (Abschnitt #{2}).
+		SoloTeleported: Zu Global X: {0}, Y: {1} teleportiert (Abschnitt #{2}){3}.
+	}
+}

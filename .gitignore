@@ -1,0 +1,26 @@
+# Build outputs
+bin/
+obj/
+*.tmod
+*.dll
+*.pdb
+
+# IDE / Visual Studio / Rider / VS Code
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.cache
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs & temporary files
+*.log
+*.tmp
+*.bak

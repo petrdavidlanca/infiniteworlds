@@ -1,0 +1,203 @@
+Configs: {
+	InfinityServerConfig: {
+		DisplayName: Infinite Worlds Server Settings
+		HostOnlyError: Only the server host can modify Infinite Worlds server settings.
+
+		Headers: {
+			WorldGeneration: World Generation & Progression
+			Multiplayer: Multiplayer & Administration
+		}
+
+		AllowNewContinentGeneration: {
+			Label: Generate New Worlds
+			Tooltip: Can be toggled mid-game. When disabled, stops generating any new continents beyond those already on disk (freezing the world to existing strips).
+		}
+
+		LoopWorldEdges: {
+			Label: Loop World Edges
+			Tooltip: Can be toggled mid-game. Wraps the East and West ends of the world seamlessly into each other like a globe instead of hitting a hard world edge. When 'Generate New Worlds' is off, loops seamlessly across your generated worlds.
+		}
+
+		SpecialContinentChancePercent: {
+			Label: Special-Seed Continent Chance (%)
+			Tooltip: Percentage chance (0-100%) for distant non-spawn continents to generate with one of the 8 special seeds (Drunk, Not the Bees, For the Worthy, Celebrationmk10, The Constant, No Traps, Don't Dig Up, Get Fixed Boi). Set to 0 for pure vanilla.
+		}
+
+		IdleAutoPreGenRadiusStrips: {
+			Label: Idle Dedicated Server Auto-PreGen Radius (Strips)
+			Tooltip: When 0 players are connected to a dedicated server, automatically pre-generate strips outward around Spawn and Pylons up to this radius. Set to 0 to disable.
+		}
+
+		DeferStripGenDuringBoss: {
+			Label: Disable Generation During Boss Fights
+			Tooltip: Prevents explorers from triggering a new strip generation freeze while another region is actively fighting a boss.
+		}
+
+		LargeWorldDenseClusters: {
+			Label: Large World Dense Regions (5 Slots)
+			Tooltip: On Large worlds (8400x2400), allows up to 5 independent multiplayer regions (~1,500 tiles each) instead of 4 spacious regions (~2,000 tiles each).
+		}
+
+		RestrictAdminCommands: {
+			Label: Restrict /tp, /gen, and '/regroup pull' to Host/Console
+			Tooltip: Prevents non-host players from using admin commands in survival multiplayer. Singleplayer always has full access.
+		}
+
+		RegroupRequiresWormholePotion: {
+			Label: Require Wormhole Potion for /regroup
+			Tooltip: When enabled, using /regroup to warp to a teammate consumes 1 Wormhole Potion from your inventory.
+		}
+	}
+}
+
+HUD: {
+	Region: Region #{0}/{1}
+	PreGen: Pre-gen: {0}/{1}
+}
+
+Map: {
+	AtlasHeader: Continent Atlas ({0} discovered)
+	West: West
+	East: East
+	ClickToTeleport: " — Click to teleport!"
+	StandNearPylon: " (Stand near a Pylon to warp)"
+	ClickToWormhole: " — Click to Wormhole!"
+	EdgePylonTooltip: "{0} (Strip #{1}, X: {2}, {3} {4}, {5} NPCs)"
+	AtlasPylonTooltip: "{0} — Strip #{1}, X: {2} ({3} NPCs){4}"
+	YourBedTooltip: Your Bed — Strip #{0} (X: {1})
+	DistantPlayerTooltip: "{0} (Strip #{1}, X: {2}, {3} {4}){5}"
+	AtlasPlayerTooltip: "{0} (Strip #{1}){2}"
+	ContinentTooltip: Continent #{0} [{1}]  |  X: {2} to {3}  |  {4} Pylon(s)
+	SpawnTag: Spawn
+	Crimson: Crimson
+	Corruption: Corruption
+	Explored: Explored
+}
+
+Pylons: {
+	Default: Pylon
+	Forest: Forest Pylon
+	Jungle: Jungle Pylon
+	Hallow: Hallow Pylon
+	Cavern: Cavern Pylon
+	Ocean: Ocean Pylon
+	Desert: Desert Pylon
+	Snow: Snow Pylon
+	Mushroom: Mushroom Pylon
+	Universal: Universal Pylon
+}
+
+Messages: {
+	OnlyInfiniteWorld: This command only works in an Infinite World.
+	AdminRestricted: /{0} is restricted to the server host/console by server config.
+	Usage: Usage: {0}
+	BossGenDeferred: Frontier generation paused while a boss is active in another region!
+	RegionEntered: You entered independent exploration Region #{0}/{1}.
+	AllRegionsOccupied: All {0} independent exploration regions are occupied. Regroup with a teammate to travel further!
+	AllRegionsOccupiedPylon: All {0} exploration regions are currently occupied. Regroup with a teammate to warp to this Pylon!
+	AllRegionsOccupiedWarp: All {0} exploration regions are currently occupied. Cannot warp to {1}.
+	AllRegionsOccupiedReturn: All {0} exploration regions are currently occupied. Cannot open return portal!
+	WormholeSameTeam: You must be on the same team to use a Wormhole Potion!
+	WormholedTo: "{0} wormholed to {1}."
+	GeneratingStrip: Generating a new world, please wait...
+	GeneratedStrip: Generated strip #{0}{1} (X {2} to {3}).
+	PreGenProgress: "[{0}/{1}] Pre-generated strip #{2} (X {3}..{4})."
+	PreGenComplete: Pre-generation complete! Generated {0} strip(s) in {1}s.
+	PreGenCancelled: Cancelled {0} remaining pre-gen strip(s).
+	MagicConchWarp: Warped to Strip #{0} {1} Ocean (X: {2}).
+	TargetOcean: Ocean
+	TargetWorldSpawn: World Spawn
+	BedBrokenFallback: Your distant bed was broken! Returned to World Spawn.
+	SpawnedNearTeammateBed: All {0} regions are occupied — spawned near {1} instead of your bed (Strip #{2}, X: {3}).
+	SpawnedNearTeammate: All {0} regions are occupied — spawned near {1}.
+	PylonDeadError: You cannot use the pylon network while dead.
+	PylonUnavailable: Destination pylon cannot be used right now.
+	PylonNearbyUnavailable: Nearby pylon cannot be used right now.
+	PylonNotFound: That pylon could not be found in the global registry.
+	PylonRemoved: That pylon no longer exists and has been removed from the network.
+	PylonTeleported: Teleported to {0} (X: {1}, Strip #{2}){3}.
+	RenameMustBeAlive: You must be alive to rename a Pylon.
+	RenameNoRegion: Could not locate your active world region.
+	RenameStandCloser: Stand within 15 tiles of a Pylon to rename it.
+	RenameCleared: Cleared custom label. Pylon is now '{0}'.
+	RenameSuccess: Renamed Pylon to '{0}'.
+}
+
+Commands: {
+	Gen: {
+		Description: Pre-generate distant world strips to avoid exploration hitches.
+		NoTask: No pre-generation task is currently running.
+		Disabled: New continent generation is currently disabled in server config.
+		InvalidCount: Invalid strip count. Use a positive number up to 100 (e.g. /gen 5 east).
+		UnknownDir: Unknown direction '{0}'. Usage: {1}
+		AlreadyQueued: "{0} strip(s) are already queued ({1} already exist on disk)."
+		AlreadyGenerated: All {0} requested strip(s) are already generated!
+		Queued: Queued {0} new strip(s) for background pre-generation ({1} already existed). Use '/gen cancel' to stop.
+	}
+
+	Stats: {
+		Description: Show Infinite Worlds storage, cache, region, and progression diagnostics.
+		UnknownSubcommand: Unknown subcommand '{0}'. Usage: {1}
+		Header: === Infinite Worlds Diagnostics ===
+		WorldSize: World Size: {0} | Total Width: {1} tiles ({2} strips)
+		GeneratedStrips: Generated Strips: {0} ({1} tracked) | Slice Files: {2} ({3} MB)
+		RamCache: RAM Slice Cache: {0} slices | Pending Disk Writes: {1}
+		MpMode: Multiplayer Mode: {0}
+		Registries: Pylons: {0} | Town NPCs: {1}
+		Progression: Strip Upgrade Tier: {0}
+		ModeSplit: Split ({0}/{1} active regions)
+		ModeUnified: Unified (1 shared window; auto-splits up to {0} regions)
+		PreHardmode: Pre-Hardmode
+		Hardmode: Hardmode ({0} altars smashed)
+		PostMech: Post-Mech (Chlorophyte & Life Fruit)
+		PostPlantera: Post-Plantera (Full)
+	}
+
+	NamePylon: {
+		Description: Rename the Pylon you are standing near (or clear its custom label).
+		EmptyLabel: Label cannot be empty. Usage: {0}
+	}
+
+	Regroup: {
+		Description: Teleport to a teammate anywhere in the Infinite World, or pull everyone to you.
+		MpOnly: /regroup is only needed in multiplayer.
+		MustBeAlive: You must be alive to regroup.
+		NoTeammates: No other active players found to regroup with.
+		PullRestricted: Only the server host can use '/regroup pull'.
+		PulledParty: "{0} pulled {1} player(s) to regroup!"
+		RequiresWormhole: You need a Wormhole Potion in your inventory to use /regroup (server setting).
+		PlayerNotFound: No active player found matching '{0}'.
+		RegroupedTo: "{0} regrouped to {1}!"
+	}
+
+	Towns: {
+		Description: List all registered Pylons, Town NPCs, and active multiplayer regions.
+		UnknownFilter: Unknown filter '{0}'. Usage: {1}
+		RegionsHeader: === Active Exploration Regions ({0}) ===
+		PylonsHeader: === Global Pylons ({0}) ===
+		NoPylons: No Pylons are currently registered.
+		NpcsHeader: === Registered Town NPCs ({0}) ===
+		NoNpcs: No Town NPCs are currently registered.
+		NothingRegistered: No Pylons or Town NPCs are currently registered.
+		Loaded: Loaded
+		Unloaded: Unloaded
+		Homeless: Homeless
+		HomeY: Home Y: {0}
+		Empty: empty
+		StripSingle: Strip #{0}
+		StripRange: Strips #{0}-#{1}
+		RegionLine: "  Region #{0}: X {1}..{2} ({3}) — {4}"
+	}
+
+	Tp: {
+		Description: Teleport to any global tile X coordinate (0 = world spawn, negative = west, positive = east).
+		InvalidX: Invalid X coordinate '{0}'. Usage: {1}
+		InvalidArg: Invalid argument '{0}'. Usage: {1}
+		UngeneratedDisabled: Strip #{0} has not been generated yet, and new continent generation is disabled in server config.
+		ConsoleHint: From console, use '/tp <globalX> [tileY] all' to move all players.
+		MustBeAlive: You must be alive to teleport.
+		AllOccupied: All {0} exploration regions are currently occupied. Use '/tp <x> all' to move the whole party, or regroup with a teammate!
+		PartyTeleported: Party teleported to Global X: {0}, Y: {1} (Strip #{2}).
+		SoloTeleported: Teleported to Global X: {0}, Y: {1} (Strip #{2}){3}.
+	}
+}

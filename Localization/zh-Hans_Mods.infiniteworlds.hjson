@@ -1,0 +1,203 @@
+Configs: {
+	InfinityServerConfig: {
+		DisplayName: Infinite Worlds 服务器设置
+		HostOnlyError: 只有服务器房主可以修改 Infinite Worlds 服务器设置。
+
+		Headers: {
+			WorldGeneration: 世界生成与进度
+			Multiplayer: 多人游戏与管理
+		}
+
+		AllowNewContinentGeneration: {
+			Label: 生成新世界
+			Tooltip: 可在游戏过程中随时开关。关闭后，将不再生成磁盘上已有大陆之外的新大陆。
+		}
+
+		LoopWorldEdges: {
+			Label: 世界边缘循环连接
+			Tooltip: 可在游戏过程中随时开关。将世界的东、西两端像地球一样无缝首尾相连，不再撞到硬边界。当关闭“生成新世界”时，会在已生成的世界之间循环。
+		}
+
+		SpecialContinentChancePercent: {
+			Label: 特殊种子大陆概率 (%)
+			Tooltip: 远离出生点的大陆以 8 种特殊种子之一（Drunk、Not the Bees、For the Worthy、Celebrationmk10、The Constant、No Traps、Don't Dig Up、Get Fixed Boi）生成的百分比概率 (0-100%)。设为 0 则为纯原版。
+		}
+
+		IdleAutoPreGenRadiusStrips: {
+			Label: 专用服务器空闲自动预生成半径（大陆数）
+			Tooltip: 当专用服务器连接玩家数为 0 时，自动在出生点和晶塔周围预生成此半径内的大陆。设为 0 禁用。
+		}
+
+		DeferStripGenDuringBoss: {
+			Label: Boss 战期间禁用生成
+			Tooltip: 防止探索者在其他区域正在与 Boss 战斗时触发新大陆生成的卡顿。
+		}
+
+		LargeWorldDenseClusters: {
+			Label: 大型世界密集区域（5 个槽位）
+			Tooltip: 在大型世界 (8400x2400) 中允许最多 5 个独立多人区域（约 1,500 格），而非 4 个宽敞区域（约 2,000 格）。
+		}
+
+		RestrictAdminCommands: {
+			Label: 限制 /tp、/gen 和 '/regroup pull' 仅限房主/控制台
+			Tooltip: 防止非房主玩家在多人联机中使用管理员指令。单人模式始终拥有完整权限。
+		}
+
+		RegroupRequiresWormholePotion: {
+			Label: /regroup 需要消耗虫洞药水
+			Tooltip: 启用后，使用 /regroup 传送到队友身边会消耗背包中的 1 瓶虫洞药水。
+		}
+	}
+}
+
+HUD: {
+	Region: 区域 #{0}/{1}
+	PreGen: 预生成: {0}/{1}
+}
+
+Map: {
+	AtlasHeader: 大陆图集（已发现 {0}）
+	West: 西
+	East: 东
+	ClickToTeleport: " — 点击传送！"
+	StandNearPylon: （站在晶塔附近即可传送）
+	ClickToWormhole: " — 点击虫洞传送！"
+	EdgePylonTooltip: "{0}（大陆 #{1}，X: {2}，{3} {4}，{5} 名 NPC）"
+	AtlasPylonTooltip: "{0} — 大陆 #{1}，X: {2}（{3} 名 NPC）{4}"
+	YourBedTooltip: 你的床 — 大陆 #{0} (X: {1})
+	DistantPlayerTooltip: "{0}（大陆 #{1}，X: {2}，{3} {4}）{5}"
+	AtlasPlayerTooltip: "{0}（大陆 #{1}）{2}"
+	ContinentTooltip: 大陆 #{0} [{1}]  |  X: {2} 至 {3}  |  {4} 座晶塔
+	SpawnTag: 出生点
+	Crimson: 猩红
+	Corruption: 腐化
+	Explored: 已探索
+}
+
+Pylons: {
+	Default: 晶塔
+	Forest: 森林晶塔
+	Jungle: 丛林晶塔
+	Hallow: 神圣晶塔
+	Cavern: 洞穴晶塔
+	Ocean: 海洋晶塔
+	Desert: 沙漠晶塔
+	Snow: 雪原晶塔
+	Mushroom: 蘑菇晶塔
+	Universal: 万能晶塔
+}
+
+Messages: {
+	OnlyInfiniteWorld: 此指令仅在 Infinite World 中有效。
+	AdminRestricted: /{0} 已被服务器配置限制为仅限房主/控制台使用。
+	Usage: 用法: {0}
+	BossGenDeferred: 其他区域正在进行 Boss 战，边境大陆生成已暂停！
+	RegionEntered: 你进入了独立探索区域 #{0}/{1}。
+	AllRegionsOccupied: 所有 {0} 个独立探索区域均已占用。请与队友汇合后再继续探索！
+	AllRegionsOccupiedPylon: 所有 {0} 个探索区域均已占用。请与队友汇合后再传送至此晶塔！
+	AllRegionsOccupiedWarp: 所有 {0} 个探索区域均已占用。无法传送至{1}。
+	AllRegionsOccupiedReturn: 所有 {0} 个探索区域均已占用。无法打开返回传送门！
+	WormholeSameTeam: 你必须处于同一队伍才能使用虫洞药水！
+	WormholedTo: "{0} 使用虫洞药水传送到了 {1} 身边。"
+	GeneratingStrip: 正在生成新世界，请稍候...
+	GeneratedStrip: 已生成大陆 #{0}{1} (X {2} 至 {3})。
+	PreGenProgress: "[{0}/{1}] 已预生成大陆 #{2} (X {3}..{4})。"
+	PreGenComplete: 预生成完成！在 {1} 秒内生成了 {0} 片大陆。
+	PreGenCancelled: 已取消剩余的 {0} 片待预生成大陆。
+	MagicConchWarp: 已传送至大陆 #{0} {1}侧海洋 (X: {2})。
+	TargetOcean: 海洋
+	TargetWorldSpawn: 世界出生点
+	BedBrokenFallback: 你远处的床已被破坏！已返回世界出生点。
+	SpawnedNearTeammateBed: 所有 {0} 个区域均已占用 — 已在 {1} 附近复活而非你的床（大陆 #{2}，X: {3}）。
+	SpawnedNearTeammate: 所有 {0} 个区域均已占用 — 已在 {1} 附近复活。
+	PylonDeadError: 死亡状态下无法使用晶塔网络。
+	PylonUnavailable: 目标晶塔当前无法使用。
+	PylonNearbyUnavailable: 附近的晶塔当前无法使用。
+	PylonNotFound: 未在全局登记表中找到该晶塔。
+	PylonRemoved: 该晶塔已不存在，已从网络中移除。
+	PylonTeleported: 已传送至 {0} (X: {1}，大陆 #{2}){3}。
+	RenameMustBeAlive: 必须存活才能重命名晶塔。
+	RenameNoRegion: 无法定位你当前的活动世界区域。
+	RenameStandCloser: 请站在距离晶塔 15 格以内再重命名。
+	RenameCleared: 已清除自定义名称。晶塔现在名为“{0}”。
+	RenameSuccess: 已将晶塔重命名为“{0}”。
+}
+
+Commands: {
+	Gen: {
+		Description: 预生成远处的世界大陆，避免探索时卡顿。
+		NoTask: 当前没有正在运行的预生成任务。
+		Disabled: 服务器配置中当前已禁用新大陆生成。
+		InvalidCount: 大陆数量无效。请使用不超过 100 的正整数（例如 /gen 5 east）。
+		UnknownDir: 未知方向“{0}”。用法: {1}
+		AlreadyQueued: "{0} 片大陆已在队列中（磁盘上已存在 {1} 片）。"
+		AlreadyGenerated: 所请求的 {0} 片大陆均已生成！
+		Queued: 已将 {0} 片新大陆加入后台预生成队列（{1} 片已存在）。使用 '/gen cancel' 停止。
+	}
+
+	Stats: {
+		Description: 显示 Infinite Worlds 的存储、缓存、区域和进度诊断信息。
+		UnknownSubcommand: 未知子命令“{0}”。用法: {1}
+		Header: === Infinite Worlds 诊断信息 ===
+		WorldSize: 世界大小: {0} | 总宽度: {1} 格 ({2} 片大陆)
+		GeneratedStrips: 已生成大陆: {0} (已记录 {1}) | 切片文件: {2} ({3} MB)
+		RamCache: 内存切片缓存: {0} 个切片 | 待写入磁盘: {1}
+		MpMode: 多人模式: {0}
+		Registries: 晶塔: {0} | 城镇 NPC: {1}
+		Progression: 大陆升级阶段: {0}
+		ModeSplit: 分区模式 ({0}/{1} 个活动区域)
+		ModeUnified: 统一模式 (1 个共享窗口；自动拆分最多 {0} 个区域)
+		PreHardmode: 困难模式前
+		Hardmode: 困难模式（已敲碎 {0} 座祭坛）
+		PostMech: 机械三王后（叶绿矿与生命果）
+		PostPlantera: 世纪之花后（完整）
+	}
+
+	NamePylon: {
+		Description: 重命名你身旁的晶塔（或清除自定义名称）。
+		EmptyLabel: 名称不能为空。用法: {0}
+	}
+
+	Regroup: {
+		Description: 传送到 Infinite World 任意位置的队友身边，或将所有人拉到你身边。
+		MpOnly: /regroup 仅在多人游戏中需要。
+		MustBeAlive: 必须存活才能汇合。
+		NoTeammates: 未找到其他活跃玩家。
+		PullRestricted: 只有服务器房主可以使用 '/regroup pull'。
+		PulledParty: "{0} 将 {1} 名玩家汇合到了身边！"
+		RequiresWormhole: 使用 /regroup 需要背包中有一瓶虫洞药水（服务器设置）。
+		PlayerNotFound: 未找到匹配“{0}”的活跃玩家。
+		RegroupedTo: "{0} 汇合到了 {1} 身边！"
+	}
+
+	Towns: {
+		Description: 列出所有已登记的晶塔、城镇 NPC 和活动多人区域。
+		UnknownFilter: 未知筛选器“{0}”。用法: {1}
+		RegionsHeader: === 活动探索区域 ({0}) ===
+		PylonsHeader: === 全局晶塔 ({0}) ===
+		NoPylons: 当前没有已登记的晶塔。
+		NpcsHeader: === 已登记城镇 NPC ({0}) ===
+		NoNpcs: 当前没有已登记的城镇 NPC。
+		NothingRegistered: 当前没有已登记的晶塔或城镇 NPC。
+		Loaded: 已加载
+		Unloaded: 未加载
+		Homeless: 无家可归
+		HomeY: 房屋 Y: {0}
+		Empty: 空
+		StripSingle: 大陆 #{0}
+		StripRange: 大陆 #{0}-#{1}
+		RegionLine: "  区域 #{0}: X {1}..{2} ({3}) — {4}"
+	}
+
+	Tp: {
+		Description: 传送到任意全局 X 坐标（0 = 世界出生点，负值 = 西，正值 = 东）。
+		InvalidX: 无效的 X 坐标“{0}”。用法: {1}
+		InvalidArg: 无效的参数“{0}”。用法: {1}
+		UngeneratedDisabled: 大陆 #{0} 尚未生成，且服务器配置已禁用新大陆生成。
+		ConsoleHint: 在控制台中，请使用 '/tp <globalX> [tileY] all' 移动所有玩家。
+		MustBeAlive: 必须存活才能传送。
+		AllOccupied: 所有 {0} 个探索区域均已占用。请使用 '/tp <x> all' 移动全队，或与队友汇合！
+		PartyTeleported: 全队已传送至全局 X: {0}，Y: {1} (大陆 #{2})。
+		SoloTeleported: 已传送至全局 X: {0}，Y: {1} (大陆 #{2}){3}。
+	}
+}

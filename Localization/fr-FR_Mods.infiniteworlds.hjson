@@ -1,0 +1,203 @@
+Configs: {
+	InfinityServerConfig: {
+		DisplayName: Paramètres serveur d'Infinite Worlds
+		HostOnlyError: Seul l'hôte du serveur peut modifier les paramètres serveur d'Infinite Worlds.
+
+		Headers: {
+			WorldGeneration: Génération du monde et progression
+			Multiplayer: Multijoueur et administration
+		}
+
+		AllowNewContinentGeneration: {
+			Label: Générer de nouveaux mondes
+			Tooltip: Modifiable en cours de partie. Si désactivé, cesse de générer de nouveaux continents au-delà de ceux déjà sur le disque.
+		}
+
+		LoopWorldEdges: {
+			Label: Boucler les bords du monde
+			Tooltip: Modifiable en cours de partie. Relie sans coupure les bords Est et Ouest du monde comme un globe au lieu d'un mur. Si « Générer de nouveaux mondes » est désactivé, boucle sur vos mondes déjà générés.
+		}
+
+		SpecialContinentChancePercent: {
+			Label: Chance de continent à graine spéciale (%)
+			Tooltip: Pourcentage de chance (0-100 %) que les continents éloignés du point d'apparition soient générés avec l'une des 8 graines spéciales (Drunk, Not the Bees, For the Worthy, Celebrationmk10, The Constant, No Traps, Don't Dig Up, Get Fixed Boi). Mettre 0 pour du vanilla pur.
+		}
+
+		IdleAutoPreGenRadiusStrips: {
+			Label: Rayon d'auto-prégénération serveur inactif (bandes)
+			Tooltip: Lorsque 0 joueur est connecté à un serveur dédié, prégénère automatiquement les bandes autour du point d'apparition et des Pylônes jusqu'à ce rayon. Mettre 0 pour désactiver.
+		}
+
+		DeferStripGenDuringBoss: {
+			Label: Désactiver la génération pendant les boss
+			Tooltip: Empêche les explorateurs de provoquer un gel de génération pendant qu'une autre région combat un boss.
+		}
+
+		LargeWorldDenseClusters: {
+			Label: Régions denses sur grands mondes (5 emplacements)
+			Tooltip: Sur les grands mondes (8400x2400), autorise jusqu'à 5 régions multijoueur indépendantes (~1 500 blocs) au lieu de 4 régions spacieuses (~2 000 blocs).
+		}
+
+		RestrictAdminCommands: {
+			Label: Restreindre /tp, /gen et '/regroup pull' à l'hôte/console
+			Tooltip: Empêche les joueurs non hôtes d'utiliser les commandes admin en survie multijoueur. Toujours accessible en solo.
+		}
+
+		RegroupRequiresWormholePotion: {
+			Label: Exiger une Potion de trou de ver pour /regroup
+			Tooltip: Si activé, utiliser /regroup pour se téléporter vers un coéquipier consomme 1 Potion de trou de ver de votre inventaire.
+		}
+	}
+}
+
+HUD: {
+	Region: Région #{0}/{1}
+	PreGen: Pré-gén : {0}/{1}
+}
+
+Map: {
+	AtlasHeader: Atlas des continents ({0} découverts)
+	West: Ouest
+	East: Est
+	ClickToTeleport: " — Cliquer pour se téléporter !"
+	StandNearPylon: " (Tenez-vous près d'un Pylône pour voyager)"
+	ClickToWormhole: " — Cliquer pour utiliser un Trou de ver !"
+	EdgePylonTooltip: "{0} (Bande #{1}, X : {2}, {3} {4}, {5} PNJ)"
+	AtlasPylonTooltip: "{0} — Bande #{1}, X : {2} ({3} PNJ){4}"
+	YourBedTooltip: Votre lit — Bande #{0} (X : {1})
+	DistantPlayerTooltip: "{0} (Bande #{1}, X : {2}, {3} {4}){5}"
+	AtlasPlayerTooltip: "{0} (Bande #{1}){2}"
+	ContinentTooltip: Continent #{0} [{1}]  |  X : {2} à {3}  |  {4} Pylône(s)
+	SpawnTag: Apparition
+	Crimson: Carmin
+	Corruption: Corruption
+	Explored: Exploré
+}
+
+Pylons: {
+	Default: Pylône
+	Forest: Pylône de forêt
+	Jungle: Pylône de jungle
+	Hallow: Pylône du Sacré
+	Cavern: Pylône de caverne
+	Ocean: Pylône d'océan
+	Desert: Pylône de désert
+	Snow: Pylône de neige
+	Mushroom: Pylône de champignon
+	Universal: Pylône universel
+}
+
+Messages: {
+	OnlyInfiniteWorld: Cette commande ne fonctionne que dans un Infinite World.
+	AdminRestricted: /{0} est réservé à l'hôte/la console par la configuration du serveur.
+	Usage: Utilisation : {0}
+	BossGenDeferred: Génération frontalière en pause pendant qu'un boss est actif dans une autre région !
+	RegionEntered: Vous êtes entré dans la région d'exploration indépendante #{0}/{1}.
+	AllRegionsOccupied: Toutes les {0} régions d'exploration indépendantes sont occupées. Regroupez-vous avec un coéquipier pour voyager plus loin !
+	AllRegionsOccupiedPylon: Toutes les {0} régions d'exploration sont occupées. Regroupez-vous avec un coéquipier pour vous téléporter à ce Pylône !
+	AllRegionsOccupiedWarp: Toutes les {0} régions d'exploration sont occupées. Impossible de se téléporter vers {1}.
+	AllRegionsOccupiedReturn: Toutes les {0} régions d'exploration sont occupées. Impossible d'ouvrir le portail de retour !
+	WormholeSameTeam: Vous devez être dans la même équipe pour utiliser une Potion de trou de ver !
+	WormholedTo: "{0} s'est téléporté vers {1} via un trou de ver."
+	GeneratingStrip: Génération d'un nouveau monde, veuillez patienter...
+	GeneratedStrip: Bande #{0}{1} générée (X {2} à {3}).
+	PreGenProgress: "[{0}/{1}] Bande #{2} prégénérée (X {3}..{4})."
+	PreGenComplete: Prégénération terminée ! {0} bande(s) générée(s) en {1}s.
+	PreGenCancelled: "{0} bande(s) de prégénération restante(s) annulée(s)."
+	MagicConchWarp: Téléporté vers l'Océan {1} de la Bande #{0} (X : {2}).
+	TargetOcean: Océan
+	TargetWorldSpawn: Point d'apparition
+	BedBrokenFallback: Votre lit distant a été détruit ! Retour au point d'apparition du monde.
+	SpawnedNearTeammateBed: Toutes les {0} régions sont occupées — apparu près de {1} au lieu de votre lit (Bande #{2}, X : {3}).
+	SpawnedNearTeammate: Toutes les {0} régions sont occupées — apparu près de {1}.
+	PylonDeadError: Vous ne pouvez pas utiliser le réseau de pylônes en étant mort.
+	PylonUnavailable: Le pylône de destination ne peut pas être utilisé pour le moment.
+	PylonNearbyUnavailable: Le pylône proche ne peut pas être utilisé pour le moment.
+	PylonNotFound: Ce pylône est introuvable dans le registre global.
+	PylonRemoved: Ce pylône n'existe plus et a été retiré du réseau.
+	PylonTeleported: Téléporté vers {0} (X : {1}, Bande #{2}){3}.
+	RenameMustBeAlive: Vous devez être en vie pour renommer un Pylône.
+	RenameNoRegion: Impossible de localiser votre région active.
+	RenameStandCloser: Tenez-vous à moins de 15 blocs d'un Pylône pour le renommer.
+	RenameCleared: Nom personnalisé effacé. Le Pylône est maintenant « {0} ».
+	RenameSuccess: Pylône renommé en « {0} ».
+}
+
+Commands: {
+	Gen: {
+		Description: Prégénère des bandes distantes du monde pour éviter les saccades en exploration.
+		NoTask: Aucune tâche de prégénération n'est en cours.
+		Disabled: La génération de nouveaux continents est actuellement désactivée dans la configuration du serveur.
+		InvalidCount: Nombre de bandes invalide. Utilisez un nombre positif jusqu'à 100 (ex. /gen 5 east).
+		UnknownDir: Direction inconnue « {0} ». Utilisation : {1}
+		AlreadyQueued: "{0} bande(s) déjà en file d'attente ({1} existent déjà sur le disque)."
+		AlreadyGenerated: Toutes les {0} bande(s) demandées sont déjà générées !
+		Queued: "{0} nouvelle(s) bande(s) ajoutée(s) à la prégénération en arrière-plan ({1} existaient déjà). Utilisez '/gen cancel' pour arrêter."
+	}
+
+	Stats: {
+		Description: Affiche les diagnostics de stockage, cache, régions et progression d'Infinite Worlds.
+		UnknownSubcommand: Sous-commande inconnue « {0} ». Utilisation : {1}
+		Header: === Diagnostics Infinite Worlds ===
+		WorldSize: Taille du monde : {0} | Largeur totale : {1} blocs ({2} bandes)
+		GeneratedStrips: Bandes générées : {0} ({1} suivies) | Fichiers de tranches : {2} ({3} Mo)
+		RamCache: Cache RAM des tranches : {0} tranches | Écritures disque en attente : {1}
+		MpMode: Mode multijoueur : {0}
+		Registries: Pylônes : {0} | PNJ de ville : {1}
+		Progression: Palier d'amélioration des bandes : {0}
+		ModeSplit: Divisé ({0}/{1} régions actives)
+		ModeUnified: Unifié (1 fenêtre partagée ; se divise automatiquement jusqu'à {0} régions)
+		PreHardmode: Pré-Hardmode
+		Hardmode: Hardmode ({0} autels détruits)
+		PostMech: Post-Méca (Chlorophyte et Fruits de vie)
+		PostPlantera: Post-Plantera (Complet)
+	}
+
+	NamePylon: {
+		Description: Renomme le Pylône proche de vous (ou efface son nom personnalisé).
+		EmptyLabel: Le nom ne peut pas être vide. Utilisation : {0}
+	}
+
+	Regroup: {
+		Description: Téléporte vers un coéquipier partout dans l'Infinite World, ou rassemble tout le monde vers vous.
+		MpOnly: /regroup n'est utile qu'en multijoueur.
+		MustBeAlive: Vous devez être en vie pour vous regrouper.
+		NoTeammates: Aucun autre joueur actif trouvé pour se regrouper.
+		PullRestricted: Seul l'hôte du serveur peut utiliser '/regroup pull'.
+		PulledParty: "{0} a rassemblé {1} joueur(s) !"
+		RequiresWormhole: Vous avez besoin d'une Potion de trou de ver dans votre inventaire pour utiliser /regroup (paramètre serveur).
+		PlayerNotFound: Aucun joueur actif trouvé correspondant à « {0} ».
+		RegroupedTo: "{0} a rejoint {1} !"
+	}
+
+	Towns: {
+		Description: Liste tous les Pylônes, PNJ de ville et régions multijoueur actives enregistrés.
+		UnknownFilter: Filtre inconnu « {0} ». Utilisation : {1}
+		RegionsHeader: === Régions d'exploration actives ({0}) ===
+		PylonsHeader: === Pylônes globaux ({0}) ===
+		NoPylons: Aucun Pylône n'est actuellement enregistré.
+		NpcsHeader: === PNJ de ville enregistrés ({0}) ===
+		NoNpcs: Aucun PNJ de ville n'est actuellement enregistré.
+		NothingRegistered: Aucun Pylône ni PNJ de ville n'est actuellement enregistré.
+		Loaded: Chargé
+		Unloaded: Déchargé
+		Homeless: Sans abri
+		HomeY: Maison Y : {0}
+		Empty: vide
+		StripSingle: Bande #{0}
+		StripRange: Bandes #{0}-#{1}
+		RegionLine: "  Région #{0} : X {1}..{2} ({3}) — {4}"
+	}
+
+	Tp: {
+		Description: Téléporte vers n'importe quelle coordonnée X globale (0 = point d'apparition, négatif = ouest, positif = est).
+		InvalidX: Coordonnée X invalide « {0} ». Utilisation : {1}
+		InvalidArg: Argument invalide « {0} ». Utilisation : {1}
+		UngeneratedDisabled: La bande #{0} n'est pas encore générée et la génération de nouveaux continents est désactivée.
+		ConsoleHint: Depuis la console, utilisez '/tp <globalX> [tileY] all' pour déplacer tous les joueurs.
+		MustBeAlive: Vous devez être en vie pour vous téléporter.
+		AllOccupied: Toutes les {0} régions d'exploration sont occupées. Utilisez '/tp <x> all' pour déplacer tout le groupe ou regroupez-vous avec un coéquipier !
+		PartyTeleported: Groupe téléporté à X global : {0}, Y : {1} (Bande #{2}).
+		SoloTeleported: Téléporté à X global : {0}, Y : {1} (Bande #{2}){3}.
+	}
+}

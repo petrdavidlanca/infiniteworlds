@@ -1,0 +1,203 @@
+Configs: {
+	InfinityServerConfig: {
+		DisplayName: Configurações do Servidor Infinite Worlds
+		HostOnlyError: Apenas o host do servidor pode alterar as configurações do Infinite Worlds.
+
+		Headers: {
+			WorldGeneration: Geração de Mundo e Progressão
+			Multiplayer: Multijogador e Administração
+		}
+
+		AllowNewContinentGeneration: {
+			Label: Gerar Novos Mundos
+			Tooltip: Pode ser alternado durante o jogo. Quando desativado, para de gerar novos continentes além dos que já existem no disco.
+		}
+
+		LoopWorldEdges: {
+			Label: Conectar Bordas do Mundo (Loop)
+			Tooltip: Pode ser alternado durante o jogo. Conecta as extremidades Leste e Oeste do mundo como um globo em vez de bater em uma parede. Com 'Gerar Novos Mundos' desligado, faz loop entre os mundos já gerados.
+		}
+
+		SpecialContinentChancePercent: {
+			Label: Chance de Continente com Seed Especial (%)
+			Tooltip: Chance percentual (0-100%) de continentes distantes gerarem com uma das 8 seeds especiais (Drunk, Not the Bees, For the Worthy, Celebrationmk10, The Constant, No Traps, Don't Dig Up, Get Fixed Boi). Defina 0 para vanilla puro.
+		}
+
+		IdleAutoPreGenRadiusStrips: {
+			Label: Raio de Pré-geração Automática em Servidor Ocioso (Faixas)
+			Tooltip: Quando 0 jogadores estiverem conectados a um servidor dedicado, pré-gera automaticamente faixas ao redor do Spawn e Pilones até este raio. Defina 0 para desativar.
+		}
+
+		DeferStripGenDuringBoss: {
+			Label: Desativar Geração Durante Chefes
+			Tooltip: Impede que exploradores causem travamento de geração enquanto outra região estiver lutando contra um chefe.
+		}
+
+		LargeWorldDenseClusters: {
+			Label: Regiões Densas em Mundos Grandes (5 Espaços)
+			Tooltip: Em mundos grandes (8400x2400), permite até 5 regiões multijogador independentes (~1.500 blocos) em vez de 4 regiões amplas (~2.000 blocos).
+		}
+
+		RestrictAdminCommands: {
+			Label: Restringir /tp, /gen e '/regroup pull' ao Host/Console
+			Tooltip: Impede que jogadores que não sejam host usem comandos de admin no multijogador. No modo um jogador o acesso é sempre completo.
+		}
+
+		RegroupRequiresWormholePotion: {
+			Label: Exigir Poção de Buraco de Minhoca para /regroup
+			Tooltip: Quando ativado, usar /regroup para teleportar até um aliado consome 1 Poção de Buraco de Minhoca do inventário.
+		}
+	}
+}
+
+HUD: {
+	Region: Região #{0}/{1}
+	PreGen: Pré-gen: {0}/{1}
+}
+
+Map: {
+	AtlasHeader: Atlas de Continentes ({0} descobertos)
+	West: Oeste
+	East: Leste
+	ClickToTeleport: " — Clique para teleportar!"
+	StandNearPylon: " (Fique perto de um Pilone para viajar)"
+	ClickToWormhole: " — Clique para usar Buraco de Minhoca!"
+	EdgePylonTooltip: "{0} (Faixa #{1}, X: {2}, {3} {4}, {5} NPCs)"
+	AtlasPylonTooltip: "{0} — Faixa #{1}, X: {2} ({3} NPCs){4}"
+	YourBedTooltip: Sua Cama — Faixa #{0} (X: {1})
+	DistantPlayerTooltip: "{0} (Faixa #{1}, X: {2}, {3} {4}){5}"
+	AtlasPlayerTooltip: "{0} (Faixa #{1}){2}"
+	ContinentTooltip: Continente #{0} [{1}]  |  X: {2} a {3}  |  {4} Pilone(s)
+	SpawnTag: Spawn
+	Crimson: Carmim
+	Corruption: Corrupção
+	Explored: Explorado
+}
+
+Pylons: {
+	Default: Pilone
+	Forest: Pilone da Floresta
+	Jungle: Pilone da Selva
+	Hallow: Pilone do Consagrado
+	Cavern: Pilone das Cavernas
+	Ocean: Pilone do Oceano
+	Desert: Pilone do Deserto
+	Snow: Pilone da Neve
+	Mushroom: Pilone dos Cogumelos
+	Universal: Pilone Universal
+}
+
+Messages: {
+	OnlyInfiniteWorld: Este comando só funciona em um Infinite World.
+	AdminRestricted: /{0} está restrito ao host/console pela configuração do servidor.
+	Usage: Uso: {0}
+	BossGenDeferred: Geração de fronteira pausada enquanto um chefe estiver ativo em outra região!
+	RegionEntered: Você entrou na região de exploração independente #{0}/{1}.
+	AllRegionsOccupied: Todas as {0} regiões de exploração independentes estão ocupadas. Reagrupe-se com um aliado para viajar mais longe!
+	AllRegionsOccupiedPylon: Todas as {0} regiões de exploração estão ocupadas. Reagrupe-se com um aliado para teleportar até este Pilone!
+	AllRegionsOccupiedWarp: Todas as {0} regiões de exploração estão ocupadas. Não foi possível teleportar para {1}.
+	AllRegionsOccupiedReturn: Todas as {0} regiões de exploração estão ocupadas. Não foi possível abrir o portal de retorno!
+	WormholeSameTeam: Você precisa estar na mesma equipe para usar uma Poção de Buraco de Minhoca!
+	WormholedTo: "{0} teleportou até {1} por buraco de minhoca."
+	GeneratingStrip: Gerando um novo mundo, aguarde...
+	GeneratedStrip: Faixa #{0}{1} gerada (X {2} a {3}).
+	PreGenProgress: "[{0}/{1}] Faixa #{2} pré-gerada (X {3}..{4})."
+	PreGenComplete: Pré-geração concluída! {0} faixa(s) gerada(s) em {1}s.
+	PreGenCancelled: "{0} faixa(s) restante(s) de pré-geração cancelada(s)."
+	MagicConchWarp: Teleportado para o Oceano {1} da Faixa #{0} (X: {2}).
+	TargetOcean: Oceano
+	TargetWorldSpawn: Spawn do Mundo
+	BedBrokenFallback: Sua cama distante foi destruída! Retornando ao Spawn do Mundo.
+	SpawnedNearTeammateBed: Todas as {0} regiões estão ocupadas — apareceu perto de {1} em vez da sua cama (Faixa #{2}, X: {3}).
+	SpawnedNearTeammate: Todas as {0} regiões estão ocupadas — apareceu perto de {1}.
+	PylonDeadError: Você não pode usar a rede de pilones enquanto estiver morto.
+	PylonUnavailable: O pilone de destino não pode ser usado agora.
+	PylonNearbyUnavailable: O pilone próximo não pode ser usado agora.
+	PylonNotFound: Esse pilone não foi encontrado no registro global.
+	PylonRemoved: Esse pilone não existe mais e foi removido da rede.
+	PylonTeleported: Teleportado para {0} (X: {1}, Faixa #{2}){3}.
+	RenameMustBeAlive: Você precisa estar vivo para renomear um Pilone.
+	RenameNoRegion: Não foi possível localizar sua região ativa do mundo.
+	RenameStandCloser: Fique a até 15 blocos de um Pilone para renomeá-lo.
+	RenameCleared: Nome personalizado removido. O Pilone agora é '{0}'.
+	RenameSuccess: Pilone renomeado para '{0}'.
+}
+
+Commands: {
+	Gen: {
+		Description: Pré-gera faixas distantes do mundo para evitar travamentos na exploração.
+		NoTask: Nenhuma tarefa de pré-geração está em andamento.
+		Disabled: A geração de novos continentes está desativada na configuração do servidor.
+		InvalidCount: Quantidade de faixas inválida. Use um número positivo até 100 (ex.: /gen 5 east).
+		UnknownDir: Direção desconhecida '{0}'. Uso: {1}
+		AlreadyQueued: "{0} faixa(s) já estão na fila ({1} já existem no disco)."
+		AlreadyGenerated: Todas as {0} faixa(s) solicitadas já foram geradas!
+		Queued: "{0} nova(s) faixa(s) na fila de pré-geração em segundo plano ({1} já existiam). Use '/gen cancel' para parar."
+	}
+
+	Stats: {
+		Description: Mostra diagnósticos de armazenamento, cache, regiões e progressão do Infinite Worlds.
+		UnknownSubcommand: Subcomando desconhecido '{0}'. Uso: {1}
+		Header: === Diagnósticos do Infinite Worlds ===
+		WorldSize: Tamanho do Mundo: {0} | Largura Total: {1} blocos ({2} faixas)
+		GeneratedStrips: Faixas Geradas: {0} ({1} registradas) | Arquivos de Fatia: {2} ({3} MB)
+		RamCache: Cache RAM de Fatias: {0} fatias | Gravações Pendentes: {1}
+		MpMode: Modo Multijogador: {0}
+		Registries: Pilones: {0} | NPCs de Cidade: {1}
+		Progression: Nível de Melhoria de Faixas: {0}
+		ModeSplit: Dividido ({0}/{1} regiões ativas)
+		ModeUnified: Unificado (1 janela compartilhada; divide automaticamente até {0} regiões)
+		PreHardmode: Pré-Modo Difícil
+		Hardmode: Modo Difícil ({0} altares destruídos)
+		PostMech: Pós-Mecânicos (Clorofita e Frutas da Vida)
+		PostPlantera: Pós-Plantera (Completo)
+	}
+
+	NamePylon: {
+		Description: Renomeia o Pilone próximo a você (ou limpa o nome personalizado).
+		EmptyLabel: O nome não pode estar vazio. Uso: {0}
+	}
+
+	Regroup: {
+		Description: Teleporta até um aliado em qualquer lugar do Infinite World ou puxa todos até você.
+		MpOnly: /regroup só é necessário no multijogador.
+		MustBeAlive: Você precisa estar vivo para reagrupar.
+		NoTeammates: Nenhum outro jogador ativo encontrado para reagrupar.
+		PullRestricted: Apenas o host do servidor pode usar '/regroup pull'.
+		PulledParty: "{0} puxou {1} jogador(es) para reagrupar!"
+		RequiresWormhole: Você precisa de uma Poção de Buraco de Minhoca no inventário para usar /regroup (configuração do servidor).
+		PlayerNotFound: Nenhum jogador ativo encontrado correspondente a '{0}'.
+		RegroupedTo: "{0} reagrupou-se com {1}!"
+	}
+
+	Towns: {
+		Description: Lista todos os Pilones, NPCs de cidade e regiões multijogador ativas registrados.
+		UnknownFilter: Filtro desconhecido '{0}'. Uso: {1}
+		RegionsHeader: === Regiões de Exploração Ativas ({0}) ===
+		PylonsHeader: === Pilones Globais ({0}) ===
+		NoPylons: Nenhum Pilone registrado no momento.
+		NpcsHeader: === NPCs de Cidade Registrados ({0}) ===
+		NoNpcs: Nenhum NPC de cidade registrado no momento.
+		NothingRegistered: Nenhum Pilone ou NPC de cidade registrado no momento.
+		Loaded: Carregado
+		Unloaded: Descarregado
+		Homeless: Sem casa
+		HomeY: Casa Y: {0}
+		Empty: vazia
+		StripSingle: Faixa #{0}
+		StripRange: Faixas #{0}-#{1}
+		RegionLine: "  Região #{0}: X {1}..{2} ({3}) — {4}"
+	}
+
+	Tp: {
+		Description: Teleporta para qualquer coordenada global X (0 = spawn do mundo, negativo = oeste, positivo = leste).
+		InvalidX: Coordenada X inválida '{0}'. Uso: {1}
+		InvalidArg: Argumento inválido '{0}'. Uso: {1}
+		UngeneratedDisabled: A faixa #{0} ainda não foi gerada e a geração de novos continentes está desativada.
+		ConsoleHint: Pelo console, use '/tp <globalX> [tileY] all' para mover todos os jogadores.
+		MustBeAlive: Você precisa estar vivo para teleportar.
+		AllOccupied: Todas as {0} regiões de exploração estão ocupadas. Use '/tp <x> all' para mover todo o grupo ou reagrupe-se com um aliado!
+		PartyTeleported: Grupo teleportado para X Global: {0}, Y: {1} (Faixa #{2}).
+		SoloTeleported: Teleportado para X Global: {0}, Y: {1} (Faixa #{2}){3}.
+	}
+}

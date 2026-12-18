@@ -1,0 +1,203 @@
+Configs: {
+	InfinityServerConfig: {
+		DisplayName: Impostazioni Server di Infinite Worlds
+		HostOnlyError: Solo l'host del server può modificare le impostazioni del server di Infinite Worlds.
+
+		Headers: {
+			WorldGeneration: Generazione del mondo e progressione
+			Multiplayer: Multigiocatore e amministrazione
+		}
+
+		AllowNewContinentGeneration: {
+			Label: Genera nuovi mondi
+			Tooltip: Attivabile o disattivabile in partita. Se disattivata, smette di generare nuovi continenti oltre a quelli già salvati su disco.
+		}
+
+		LoopWorldEdges: {
+			Label: Collega i bordi del mondo (Loop)
+			Tooltip: Attivabile o disattivabile in partita. Collega senza interruzioni il bordo Est e Ovest del mondo come un globo invece di un muro. Se 'Genera nuovi mondi' è disattivata, collega in loop i mondi già generati.
+		}
+
+		SpecialContinentChancePercent: {
+			Label: Probabilità continenti con seed speciale (%)
+			Tooltip: Probabilità percentuale (0-100%) che continenti lontani dallo spawn vengano generati con uno degli 8 seed speciali (Drunk, Not the Bees, For the Worthy, Celebrationmk10, The Constant, No Traps, Don't Dig Up, Get Fixed Boi). Imposta 0 per vanilla puro.
+		}
+
+		IdleAutoPreGenRadiusStrips: {
+			Label: Raggio pre-generazione automatica server inattivo (fasce)
+			Tooltip: Quando 0 giocatori sono connessi a un server dedicato, pre-genera automaticamente le fasce attorno allo Spawn e ai Piloni fino a questo raggio. Imposta 0 per disattivare.
+		}
+
+		DeferStripGenDuringBoss: {
+			Label: Disattiva generazione durante i boss
+			Tooltip: Impedisce agli esploratori di causare un blocco di generazione mentre un'altra regione sta affrontando un boss.
+		}
+
+		LargeWorldDenseClusters: {
+			Label: Regioni dense nei mondi grandi (5 slot)
+			Tooltip: Nei mondi grandi (8400x2400), consente fino a 5 regioni multigiocatore indipendenti (~1.500 blocchi) invece di 4 regioni ampie (~2.000 blocchi).
+		}
+
+		RestrictAdminCommands: {
+			Label: Limita /tp, /gen e '/regroup pull' a Host/Console
+			Tooltip: Impedisce ai giocatori non host di usare comandi admin nel multigiocatore sopravvivenza. In giocatore singolo l'accesso è sempre completo.
+		}
+
+		RegroupRequiresWormholePotion: {
+			Label: Richiedi Pozione del wormhole per /regroup
+			Tooltip: Se attiva, usare /regroup per teletrasportarsi da un compagno consuma 1 Pozione del wormhole dall'inventario.
+		}
+	}
+}
+
+HUD: {
+	Region: Regione #{0}/{1}
+	PreGen: Pre-gen: {0}/{1}
+}
+
+Map: {
+	AtlasHeader: Atlante dei continenti ({0} scoperti)
+	West: Ovest
+	East: Est
+	ClickToTeleport: " — Clicca per teletrasportarti!"
+	StandNearPylon: " (Avvicinati a un Pilone per teletrasportarti)"
+	ClickToWormhole: " — Clicca per usare il Wormhole!"
+	EdgePylonTooltip: "{0} (Fascia #{1}, X: {2}, {3} {4}, {5} PNG)"
+	AtlasPylonTooltip: "{0} — Fascia #{1}, X: {2} ({3} PNG){4}"
+	YourBedTooltip: Il tuo letto — Fascia #{0} (X: {1})
+	DistantPlayerTooltip: "{0} (Fascia #{1}, X: {2}, {3} {4}){5}"
+	AtlasPlayerTooltip: "{0} (Fascia #{1}){2}"
+	ContinentTooltip: Continente #{0} [{1}]  |  X: {2} a {3}  |  {4} Pilone/i
+	SpawnTag: Spawn
+	Crimson: Cremisi
+	Corruption: Corruzione
+	Explored: Esplorato
+}
+
+Pylons: {
+	Default: Pilone
+	Forest: Pilone della foresta
+	Jungle: Pilone della giungla
+	Hallow: Pilone consacrato
+	Cavern: Pilone delle caverne
+	Ocean: Pilone dell'oceano
+	Desert: Pilone del deserto
+	Snow: Pilone della neve
+	Mushroom: Pilone dei funghi
+	Universal: Pilone universale
+}
+
+Messages: {
+	OnlyInfiniteWorld: Questo comando funziona solo in un Infinite World.
+	AdminRestricted: /{0} è riservato all'host/console del server dalla configurazione.
+	Usage: Uso: {0}
+	BossGenDeferred: Generazione di frontiera in pausa mentre un boss è attivo in un'altra regione!
+	RegionEntered: Sei entrato nella regione di esplorazione indipendente #{0}/{1}.
+	AllRegionsOccupied: Tutte le {0} regioni di esplorazione indipendenti sono occupate. Raggruppati con un compagno per viaggiare oltre!
+	AllRegionsOccupiedPylon: Tutte le {0} regioni di esplorazione sono occupate. Raggruppati con un compagno per teletrasportarti a questo Pilone!
+	AllRegionsOccupiedWarp: Tutte le {0} regioni di esplorazione sono occupate. Impossibile teletrasportarsi verso {1}.
+	AllRegionsOccupiedReturn: Tutte le {0} regioni di esplorazione sono occupate. Impossibile aprire il portale di ritorno!
+	WormholeSameTeam: Devi essere nella stessa squadra per usare una Pozione del wormhole!
+	WormholedTo: "{0} si è teletrasportato da {1} con un wormhole."
+	GeneratingStrip: Generazione di un nuovo mondo, attendere prego...
+	GeneratedStrip: Generata fascia #{0}{1} (X da {2} a {3}).
+	PreGenProgress: "[{0}/{1}] Fascia #{2} pre-generata (X {3}..{4})."
+	PreGenComplete: Pre-generazione completata! Generate {0} fasce in {1}s.
+	PreGenCancelled: Annullate {0} fasce rimanenti di pre-generazione.
+	MagicConchWarp: Teletrasportato all'Oceano {1} della Fascia #{0} (X: {2}).
+	TargetOcean: Oceano
+	TargetWorldSpawn: Spawn del mondo
+	BedBrokenFallback: Il tuo letto lontano è stato distrutto! Ritorno allo Spawn del mondo.
+	SpawnedNearTeammateBed: Tutte le {0} regioni sono occupate — apparso vicino a {1} invece che al tuo letto (Fascia #{2}, X: {3}).
+	SpawnedNearTeammate: Tutte le {0} regioni sono occupate — apparso vicino a {1}.
+	PylonDeadError: Non puoi usare la rete di piloni mentre sei morto.
+	PylonUnavailable: Il pilone di destinazione non può essere usato ora.
+	PylonNearbyUnavailable: Il pilone vicino non può essere usato ora.
+	PylonNotFound: Impossibile trovare quel pilone nel registro globale.
+	PylonRemoved: Quel pilone non esiste più ed è stato rimosso dalla rete.
+	PylonTeleported: Teletrasportato a {0} (X: {1}, Fascia #{2}){3}.
+	RenameMustBeAlive: Devi essere vivo per rinominare un Pilone.
+	RenameNoRegion: Impossibile individuare la tua regione di mondo attiva.
+	RenameStandCloser: Avvicinati entro 15 blocchi a un Pilone per rinominarlo.
+	RenameCleared: Etichetta personalizzata rimossa. Il Pilone ora è '{0}'.
+	RenameSuccess: Pilone rinominato in '{0}'.
+}
+
+Commands: {
+	Gen: {
+		Description: Pre-genera fasce lontane del mondo per evitare scatti durante l'esplorazione.
+		NoTask: Nessuna attività di pre-generazione attualmente in corso.
+		Disabled: La generazione di nuovi continenti è attualmente disattivata nella configurazione del server.
+		InvalidCount: Numero di fasce non valido. Usa un numero positivo fino a 100 (es. /gen 5 east).
+		UnknownDir: Direzione sconosciuta '{0}'. Uso: {1}
+		AlreadyQueued: "{0} fasce sono già in coda ({1} esistono già su disco)."
+		AlreadyGenerated: Tutte le {0} fasce richieste sono già state generate!
+		Queued: Messe in coda {0} nuove fasce per la pre-generazione in background ({1} già esistenti). Usa '/gen cancel' per fermare.
+	}
+
+	Stats: {
+		Description: Mostra diagnostica di archiviazione, cache, regioni e progressione di Infinite Worlds.
+		UnknownSubcommand: Sottocomando sconosciuto '{0}'. Uso: {1}
+		Header: === Diagnostica Infinite Worlds ===
+		WorldSize: Dimensione mondo: {0} | Larghezza totale: {1} blocchi ({2} fasce)
+		GeneratedStrips: Fasce generate: {0} ({1} tracciate) | File slice: {2} ({3} MB)
+		RamCache: Cache RAM slice: {0} slice | Scritture su disco in sospeso: {1}
+		MpMode: Modalità multigiocatore: {0}
+		Registries: Piloni: {0} | PNG cittadini: {1}
+		Progression: Livello potenziamento fasce: {0}
+		ModeSplit: Divisa ({0}/{1} regioni attive)
+		ModeUnified: Unificata (1 finestra condivisa; si divide automaticamente fino a {0} regioni)
+		PreHardmode: Pre-Hardmode
+		Hardmode: Hardmode ({0} altari distrutti)
+		PostMech: Post-Meccanici (Clorofilla e Frutti della vita)
+		PostPlantera: Post-Plantera (Completo)
+	}
+
+	NamePylon: {
+		Description: Rinomina il Pilone vicino a te (o cancella la sua etichetta personalizzata).
+		EmptyLabel: L'etichetta non può essere vuota. Uso: {0}
+	}
+
+	Regroup: {
+		Description: Teletrasportati da un compagno ovunque nell'Infinite World o richiama tutti da te.
+		MpOnly: /regroup serve solo in multigiocatore.
+		MustBeAlive: Devi essere vivo per raggrupparti.
+		NoTeammates: Nessun altro giocatore attivo trovato con cui raggrupparsi.
+		PullRestricted: Solo l'host del server può usare '/regroup pull'.
+		PulledParty: "{0} ha richiamato {1} giocatore/i per raggrupparsi!"
+		RequiresWormhole: Ti serve una Pozione del wormhole nell'inventario per usare /regroup (impostazione server).
+		PlayerNotFound: Nessun giocatore attivo trovato corrispondente a '{0}'.
+		RegroupedTo: "{0} si è raggruppato con {1}!"
+	}
+
+	Towns: {
+		Description: Elenca tutti i Piloni, PNG cittadini e regioni multigiocatore attive registrati.
+		UnknownFilter: Filtro sconosciuto '{0}'. Uso: {1}
+		RegionsHeader: === Regioni di esplorazione attive ({0}) ===
+		PylonsHeader: === Piloni globali ({0}) ===
+		NoPylons: Nessun Pilone attualmente registrato.
+		NpcsHeader: === PNG cittadini registrati ({0}) ===
+		NoNpcs: Nessun PNG cittadino attualmente registrato.
+		NothingRegistered: Nessun Pilone o PNG cittadino attualmente registrato.
+		Loaded: Caricato
+		Unloaded: Non caricato
+		Homeless: Senza casa
+		HomeY: Casa Y: {0}
+		Empty: vuota
+		StripSingle: Fascia #{0}
+		StripRange: Fasce #{0}-#{1}
+		RegionLine: "  Regione #{0}: X {1}..{2} ({3}) — {4}"
+	}
+
+	Tp: {
+		Description: Teletrasportati a qualsiasi coordinata globale X (0 = spawn del mondo, negativo = ovest, positivo = est).
+		InvalidX: Coordinata X non valida '{0}'. Uso: {1}
+		InvalidArg: Argomento non valido '{0}'. Uso: {1}
+		UngeneratedDisabled: La fascia #{0} non è ancora stata generata e la generazione di nuovi continenti è disattivata.
+		ConsoleHint: Dalla console, usa '/tp <globalX> [tileY] all' per spostare tutti i giocatori.
+		MustBeAlive: Devi essere vivo per teletrasportarti.
+		AllOccupied: Tutte le {0} regioni di esplorazione sono occupate. Usa '/tp <x> all' per spostare l'intero gruppo o raggruppati con un compagno!
+		PartyTeleported: Gruppo teletrasportato a X globale: {0}, Y: {1} (Fascia #{2}).
+		SoloTeleported: Teletrasportato a X globale: {0}, Y: {1} (Fascia #{2}){3}.
+	}
+}
