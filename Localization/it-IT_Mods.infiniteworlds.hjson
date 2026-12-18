@@ -48,6 +48,19 @@ Configs: {
 			Tooltip: Se attiva, usare /regroup per teletrasportarsi da un compagno consuma 1 Pozione del wormhole dall'inventario.
 		}
 	}
+
+	InfinityClientConfig: {
+		DisplayName: Impostazioni Client di Infinite Worlds
+
+		Headers: {
+			HUD: HUD e visualizzazione
+		}
+
+		ShowCoordsOnlyInInventory: {
+			Label: Mostra coordinate X solo nell'inventario
+			Tooltip: Se attiva, nasconde le coordinate X in basso a sinistra durante il gioco normale e le mostra solo quando il menu inventario/creazione (Esc) è aperto.
+		}
+	}
 }
 
 HUD: {

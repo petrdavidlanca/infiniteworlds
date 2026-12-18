@@ -48,6 +48,19 @@ Configs: {
 			Tooltip: Si está activado, usar /regroup para teletransportarte a un compañero consume 1 Poción de agujero de gusano de tu inventario.
 		}
 	}
+
+	InfinityClientConfig: {
+		DisplayName: Ajustes de cliente de Infinite Worlds
+
+		Headers: {
+			HUD: Interfaz y visualización
+		}
+
+		ShowCoordsOnlyInInventory: {
+			Label: Mostrar coordenadas X solo en el inventario
+			Tooltip: Si está activado, oculta las coordenadas X en la esquina inferior izquierda durante el juego normal y las muestra solo cuando el menú de inventario/fabricación (Esc) está abierto.
+		}
+	}
 }
 
 HUD: {

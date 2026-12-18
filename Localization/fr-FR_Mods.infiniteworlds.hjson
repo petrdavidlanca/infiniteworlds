@@ -48,6 +48,19 @@ Configs: {
 			Tooltip: Si activé, utiliser /regroup pour se téléporter vers un coéquipier consomme 1 Potion de trou de ver de votre inventaire.
 		}
 	}
+
+	InfinityClientConfig: {
+		DisplayName: Paramètres client d'Infinite Worlds
+
+		Headers: {
+			HUD: Interface et affichage
+		}
+
+		ShowCoordsOnlyInInventory: {
+			Label: Afficher les coordonnées X uniquement dans l'inventaire
+			Tooltip: Si activé, masque l'affichage des coordonnées X en bas à gauche en jeu normal et ne l'affiche que lorsque le menu d'inventaire/fabrication (Échap) est ouvert.
+		}
+	}
 }
 
 HUD: {

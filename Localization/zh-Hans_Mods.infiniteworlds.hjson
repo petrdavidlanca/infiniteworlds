@@ -48,6 +48,19 @@ Configs: {
 			Tooltip: 启用后，使用 /regroup 传送到队友身边会消耗背包中的 1 瓶虫洞药水。
 		}
 	}
+
+	InfinityClientConfig: {
+		DisplayName: Infinite Worlds 客户端设置
+
+		Headers: {
+			HUD: HUD 与显示
+		}
+
+		ShowCoordsOnlyInInventory: {
+			Label: 仅在打开背包时显示 X 坐标
+			Tooltip: 启用后，正常游玩时隐藏左下角的 X 坐标显示，仅在打开背包/制作菜单 (Esc) 时显示。
+		}
+	}
 }
 
 HUD: {

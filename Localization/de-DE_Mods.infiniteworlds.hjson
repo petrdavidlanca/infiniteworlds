@@ -48,6 +48,19 @@ Configs: {
 			Tooltip: Wenn aktiviert, verbraucht /regroup beim Teleportieren zu einem Teammitglied 1 Wurmlochtrank aus dem Inventar.
 		}
 	}
+
+	InfinityClientConfig: {
+		DisplayName: Infinite Worlds Clienteinstellungen
+
+		Headers: {
+			HUD: HUD & Anzeige
+		}
+
+		ShowCoordsOnlyInInventory: {
+			Label: X-Koordinaten nur im Inventar anzeigen
+			Tooltip: Wenn aktiviert, wird die X-Koordinatenanzeige unten links im normalen Spiel ausgeblendet und nur angezeigt, solange das Inventar-/Herstellungsmenü (Esc) geöffnet ist.
+		}
+	}
 }
 
 HUD: {

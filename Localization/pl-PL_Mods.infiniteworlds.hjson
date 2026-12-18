@@ -48,6 +48,19 @@ Configs: {
 			Tooltip: Po włączeniu użycie /regroup do teleportacji do sojusznika zużywa 1 Miksturę tunelu czasoprzestrzennego z ekwipunku.
 		}
 	}
+
+	InfinityClientConfig: {
+		DisplayName: Ustawienia klienta Infinite Worlds
+
+		Headers: {
+			HUD: HUD i wyświetlanie
+		}
+
+		ShowCoordsOnlyInInventory: {
+			Label: Pokazuj współrzędną X tylko w ekwipunku
+			Tooltip: Po włączeniu ukrywa współrzędną X w lewym dolnym rogu podczas normalnej rozgrywki i pokazuje ją tylko wtedy, gdy otwarte jest menu ekwipunku/wytwarzania (Esc).
+		}
+	}
 }
 
 HUD: {

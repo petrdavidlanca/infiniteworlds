@@ -110,6 +110,7 @@ namespace infiniteworlds
         private static int _hudLastRegionId = -2;
         private static int _hudLastPreGenDone = -1;
         private static int _hudLastPreGenTotal = -1;
+        private static bool _hudLastShowCoords;
         private static GameCulture _hudLastCulture;
         private static string _hudCachedText = string.Empty;
 
@@ -1202,36 +1203,46 @@ namespace infiniteworlds
             if (!IsInfinityWorld || Main.gameMenu || Main.LocalPlayer == null)
                 return;
 
+            bool showCoords = !(InfinityClientConfig.Instance?.ShowCoordsOnlyInInventory ?? false) || Main.playerInventory;
+            int preGenTotal = PreGenStripQueue.Count > 0 ? _preGenTotalQueued : 0;
+            if (!showCoords && preGenTotal == 0)
+                return;
+
             int localX = (int)(Main.LocalPlayer.Center.X / 16f);
             WorldCluster c = GetClusterForLocalX(localX);
             int globalX = Math.Clamp(LocalToGlobalX(localX), 0, TotalWorldWidth);
             int displayX = ToDisplayX(globalX);
             int regionId = IsSplitMode && c != null ? c.Id : -1;
-            int preGenTotal = PreGenStripQueue.Count > 0 ? _preGenTotalQueued : 0;
             int preGenDone = preGenTotal > 0 ? _preGenCompleted : 0;
 
             GameCulture culture = LanguageManager.Instance.ActiveCulture;
-            if (displayX != _hudLastDisplayX
+            if (showCoords != _hudLastShowCoords
+                || displayX != _hudLastDisplayX
                 || regionId != _hudLastRegionId
                 || preGenDone != _hudLastPreGenDone
                 || preGenTotal != _hudLastPreGenTotal
                 || culture != _hudLastCulture)
             {
+                _hudLastShowCoords = showCoords;
                 _hudLastDisplayX = displayX;
                 _hudLastRegionId = regionId;
                 _hudLastPreGenDone = preGenDone;
                 _hudLastPreGenTotal = preGenTotal;
                 _hudLastCulture = culture;
 
-                string hud = $"X: {displayX:N0}";
-                if (regionId >= 0)
+                string hud = showCoords ? $"X: {displayX:N0}" : string.Empty;
+                if (showCoords && regionId >= 0)
                     hud += $"  |  {ModLocalization.Format("HUD.Region", regionId + 1, MaxClusters)}";
                 if (preGenTotal > 0)
-                    hud += $"  |  {ModLocalization.Format("HUD.PreGen", preGenDone, preGenTotal)}";
+                {
+                    string preGenText = ModLocalization.Format("HUD.PreGen", preGenDone, preGenTotal);
+                    hud = string.IsNullOrEmpty(hud) ? preGenText : $"{hud}  |  {preGenText}";
+                }
                 _hudCachedText = hud;
             }
 
-            Utils.DrawBorderString(spriteBatch, _hudCachedText, new Vector2(20f, Main.screenHeight - 36f), Color.White);
+            if (!string.IsNullOrEmpty(_hudCachedText))
+                Utils.DrawBorderString(spriteBatch, _hudCachedText, new Vector2(20f, Main.screenHeight - 36f), Color.White);
         }
 
         internal static WorldCluster GetPrimaryActiveCluster()

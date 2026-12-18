@@ -48,6 +48,19 @@ Configs: {
 			Tooltip: When enabled, using /regroup to warp to a teammate consumes 1 Wormhole Potion from your inventory.
 		}
 	}
+
+	InfinityClientConfig: {
+		DisplayName: Infinite Worlds Client Settings
+
+		Headers: {
+			HUD: HUD & Display
+		}
+
+		ShowCoordsOnlyInInventory: {
+			Label: Show X Coordinates Only in Inventory
+			Tooltip: When enabled, hides the bottom-left X coordinate display during normal gameplay and shows it only while your inventory/crafting menu (Esc) is open.
+		}
+	}
 }
 
 HUD: {

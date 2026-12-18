@@ -48,6 +48,19 @@ Configs: {
 			Tooltip: Quando ativado, usar /regroup para teleportar até um aliado consome 1 Poção de Buraco de Minhoca do inventário.
 		}
 	}
+
+	InfinityClientConfig: {
+		DisplayName: Configurações do Cliente Infinite Worlds
+
+		Headers: {
+			HUD: HUD e Exibição
+		}
+
+		ShowCoordsOnlyInInventory: {
+			Label: Mostrar Coordenadas X Apenas no Inventário
+			Tooltip: Quando ativado, oculta as coordenadas X no canto inferior esquerdo durante o jogo normal e as exibe apenas com o menu de inventário/criação (Esc) aberto.
+		}
+	}
 }
 
 HUD: {
