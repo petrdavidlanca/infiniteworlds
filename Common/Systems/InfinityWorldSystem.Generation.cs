@@ -712,14 +712,7 @@ namespace infiniteworlds
             int savedGenRandSeed = WorldGen._genRandSeed;
             double savedTime = Main.time;
             bool savedDayTime = Main.dayTime;
-            int savedMoonType = Main.moonType;
-            int[] savedTreeX = (int[])Main.treeX.Clone();
-            int[] savedTreeStyle = (int[])Main.treeStyle.Clone();
-            int[] savedCaveBackX = (int[])Main.caveBackX.Clone();
-            int[] savedCaveBackStyle = (int[])Main.caveBackStyle.Clone();
-            int savedIceBackStyle = Main.iceBackStyle;
-            int savedJungleBackStyle = Main.jungleBackStyle;
-            int savedHellBackStyle = Main.hellBackStyle;
+            StripBiomeVisuals savedVisuals = StripBiomeVisuals.CaptureCurrent(cropStartX: 0);
             int savedNumLiquid = Liquid.numLiquid;
             int savedNumLiquidBuffer = LiquidBuffer.numLiquidBuffer;
 
@@ -750,6 +743,7 @@ namespace infiniteworlds
             bool genHasDungeon = false;
             int genDungeonGlobalX = 0;
             int genDungeonY = 0;
+            StripBiomeVisuals genVisuals = null;
             bool generatedSuccessfully = false;
 
             try
@@ -865,6 +859,7 @@ namespace infiniteworlds
                 genDungeonGlobalX = stripStartSlice * SliceWidth + genDungeonLocalX;
                 genDungeonY = Main.dungeonY;
                 genIsCrimson = WorldGen.crimson;
+                genVisuals = StripBiomeVisuals.CaptureCurrent(cropStartX);
 
                 FrameTileColumns(2, WindowWidth - 3);
                 SaveStripSlicesFromCurrentBuffer(stripId, cropStartX, sliceCount, cacheSlices);
@@ -907,14 +902,8 @@ namespace infiniteworlds
                 Main.dungeonY = savedDungeonY;
                 Main.time = savedTime;
                 Main.dayTime = savedDayTime;
-                Main.moonType = savedMoonType;
-                Array.Copy(savedTreeX, Main.treeX, Math.Min(savedTreeX.Length, Main.treeX.Length));
-                Array.Copy(savedTreeStyle, Main.treeStyle, Math.Min(savedTreeStyle.Length, Main.treeStyle.Length));
-                Array.Copy(savedCaveBackX, Main.caveBackX, Math.Min(savedCaveBackX.Length, Main.caveBackX.Length));
-                Array.Copy(savedCaveBackStyle, Main.caveBackStyle, Math.Min(savedCaveBackStyle.Length, Main.caveBackStyle.Length));
-                Main.iceBackStyle = savedIceBackStyle;
-                Main.jungleBackStyle = savedJungleBackStyle;
-                Main.hellBackStyle = savedHellBackStyle;
+                savedVisuals.ApplyStyles(suppressFlash: true);
+                savedVisuals.ApplyRawBounds();
 
                 WorldGen.crimson = savedCrimson;
                 WorldGen.WorldGenParam_Evil = savedEvilParam;
@@ -944,7 +933,7 @@ namespace infiniteworlds
             {
                 stripGenSw.Stop();
                 RecordStripGenerationDuration(stripGenSw.Elapsed.TotalSeconds);
-                StripMetadataSystem.RecordStrip(stripId, genIsCrimson, flavor, genHasDungeon, genDungeonGlobalX, genDungeonY, broadcast: broadcastMetadata);
+                StripMetadataSystem.RecordStrip(stripId, genIsCrimson, flavor, genHasDungeon, genDungeonGlobalX, genDungeonY, broadcast: broadcastMetadata, visuals: genVisuals);
 
                 if (notifyPlayer)
                 {

@@ -657,6 +657,7 @@ namespace infiniteworlds
                     {
                         StripMetadataSystem.ReadRegistry(reader);
                         StripMetadataSystem.SyncActiveDungeonCoordinates();
+                        StripMetadataSystem.SyncActiveStripVisuals(allowFlash: true);
                     }
                     break;
 

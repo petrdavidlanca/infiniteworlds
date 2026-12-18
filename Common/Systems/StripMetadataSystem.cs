@@ -1,9 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using Microsoft.Xna.Framework;
 using Terraria;
+using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader.IO;
+using Terraria.Utilities;
 
 namespace infiniteworlds
 {
@@ -29,18 +32,41 @@ namespace infiniteworlds
         public int DungeonGlobalX;
         public int DungeonTileY;
         public string CustomName = string.Empty;
+        public StripBiomeVisuals Visuals;
     }
 
     public static class StripMetadataSystem
     {
         private static readonly Dictionary<int, StripMetadata> Metadata = new();
+        private static int _appliedVisualsStripId = -1;
+        private static int _appliedVisualsOriginX = int.MinValue;
+        private static int _visualsRevision;
+        private static int _appliedVisualsRevision = -1;
 
         public static IReadOnlyCollection<StripMetadata> AllStrips => Metadata.Values;
         public static int Count => Metadata.Count;
 
+        public static void Load()
+        {
+            On_WorldGen.RandomizeBackgroundBasedOnPlayer += HookRandomizeBackgroundBasedOnPlayer;
+            On_TreeTopsInfo.RandomizeTreeStyleBasedOnWorldPosition += HookRandomizeTreeStyleBasedOnWorldPosition;
+            On_Projectile.Kill += HookProjectileKillMoonGlobe;
+        }
+
+        public static void Unload()
+        {
+            On_WorldGen.RandomizeBackgroundBasedOnPlayer -= HookRandomizeBackgroundBasedOnPlayer;
+            On_TreeTopsInfo.RandomizeTreeStyleBasedOnWorldPosition -= HookRandomizeTreeStyleBasedOnWorldPosition;
+            On_Projectile.Kill -= HookProjectileKillMoonGlobe;
+        }
+
         public static void Clear()
         {
             Metadata.Clear();
+            _appliedVisualsStripId = -1;
+            _appliedVisualsOriginX = int.MinValue;
+            _visualsRevision = 0;
+            _appliedVisualsRevision = -1;
         }
 
         public static bool TryGet(int stripId, out StripMetadata meta)
@@ -53,11 +79,11 @@ namespace infiniteworlds
             InfinityWorldSystem.BroadcastStripMetadata();
         }
 
-        public static void RecordStrip(int stripId, bool isCrimson, StripFlavor flavor, bool hasDungeon, int dungeonGlobalX, int dungeonTileY, bool broadcast = true)
+        public static void RecordStrip(int stripId, bool isCrimson, StripFlavor flavor, bool hasDungeon, int dungeonGlobalX, int dungeonTileY, bool broadcast = true, StripBiomeVisuals visuals = null)
         {
-            string existingName = Metadata.TryGetValue(stripId, out StripMetadata existing)
-                ? existing.CustomName ?? string.Empty
-                : string.Empty;
+            Metadata.TryGetValue(stripId, out StripMetadata existing);
+            string existingName = existing?.CustomName ?? string.Empty;
+            StripBiomeVisuals resolvedVisuals = visuals ?? existing?.Visuals;
 
             Metadata[stripId] = new StripMetadata
             {
@@ -67,13 +93,245 @@ namespace infiniteworlds
                 HasDungeon = hasDungeon,
                 DungeonGlobalX = Math.Clamp(dungeonGlobalX, 50, InfinityWorldSystem.TotalWorldWidth - 50),
                 DungeonTileY = Math.Clamp(dungeonTileY, 50, InfinityWorldSystem.WindowHeight - 50),
-                CustomName = existingName
+                CustomName = existingName,
+                Visuals = resolvedVisuals
             };
+            _visualsRevision++;
 
             if (broadcast && Main.netMode == NetmodeID.Server)
             {
                 BroadcastRegistry();
             }
+        }
+
+        public static void EnsureSpawnStripHasVisuals()
+        {
+            if (!InfinityWorldSystem.IsInfinityWorld)
+                return;
+
+            int spawnStripId = InfinityWorldSystem.StartStripId;
+            if (Metadata.TryGetValue(spawnStripId, out StripMetadata meta))
+            {
+                if (meta.Visuals == null)
+                {
+                    meta.Visuals = StripBiomeVisuals.CaptureCurrent(cropStartX: 0);
+                    _visualsRevision++;
+                }
+            }
+        }
+
+        public static void SyncActiveStripVisuals(bool allowFlash = false)
+        {
+            if (!InfinityWorldSystem.IsInfinityWorld || InfinityWorldSystem.IsGeneratingStrip || SubworldLibraryCompat.IsSubworldActive)
+                return;
+
+            if (Main.dedServ || Main.LocalPlayer == null || !Main.LocalPlayer.active)
+                return;
+
+            int localTileX = (int)(Main.LocalPlayer.Center.X / 16f);
+            if (!TryGetStripAndLocalOrigin(localTileX, out int stripId, out int stripLocalOriginX))
+                return;
+
+            if (!Metadata.TryGetValue(stripId, out StripMetadata meta) || meta.Visuals == null)
+                return;
+
+            bool stripChanged = stripId != _appliedVisualsStripId;
+            bool revisionChanged = _visualsRevision != _appliedVisualsRevision;
+            bool clientDrifted = Main.netMode == NetmodeID.MultiplayerClient && !meta.Visuals.MatchesCurrentStyles();
+
+            if (stripChanged || revisionChanged || clientDrifted)
+            {
+                // Allow World Globe flash only when the current strip's own visuals were updated (never on border crossing)
+                bool triggerFlash = allowFlash && !stripChanged && revisionChanged;
+                meta.Visuals.ApplyStyles(suppressFlash: !triggerFlash);
+                meta.Visuals.ApplyAnchoredBounds(stripLocalOriginX);
+                _appliedVisualsStripId = stripId;
+                _appliedVisualsOriginX = stripLocalOriginX;
+                _appliedVisualsRevision = _visualsRevision;
+            }
+            else if (stripLocalOriginX != _appliedVisualsOriginX)
+            {
+                meta.Visuals.ApplyAnchoredBounds(stripLocalOriginX);
+                _appliedVisualsOriginX = stripLocalOriginX;
+            }
+        }
+
+        private static bool TryGetStripAndLocalOrigin(int localTileX, out int stripId, out int stripLocalOriginX)
+        {
+            WorldCluster cluster = InfinityWorldSystem.GetClusterForLocalX(localTileX);
+            if (cluster == null || !cluster.Active)
+            {
+                stripId = -1;
+                stripLocalOriginX = 0;
+                return false;
+            }
+
+            int globalX = Math.Clamp(cluster.LocalToGlobalX(localTileX), 0, InfinityWorldSystem.TotalWorldWidth - 1);
+            stripId = InfinityWorldSystem.GetStripId(globalX / InfinityWorldSystem.SliceWidth);
+            int stripOriginGlobalX = stripId * InfinityWorldSystem.StripSlices * InfinityWorldSystem.SliceWidth;
+            stripLocalOriginX = localTileX - (globalX - stripOriginGlobalX);
+            return true;
+        }
+
+        private static StripMetadata GetOrCreateMetadataWithVisuals(int stripId, int stripLocalOriginX)
+        {
+            if (!Metadata.TryGetValue(stripId, out StripMetadata meta))
+            {
+                meta = new StripMetadata
+                {
+                    StripId = stripId,
+                    IsCrimson = WorldGen.crimson,
+                    Flavor = StripFlavor.Normal,
+                    HasDungeon = false,
+                    DungeonGlobalX = 50,
+                    DungeonTileY = 50
+                };
+                Metadata[stripId] = meta;
+            }
+
+            if (meta.Visuals == null)
+                meta.Visuals = StripBiomeVisuals.CaptureCurrent(cropStartX: stripLocalOriginX);
+
+            return meta;
+        }
+
+        private static bool IsLocalPlayerInStrip(int stripId)
+        {
+            if (Main.dedServ || Main.LocalPlayer == null || !Main.LocalPlayer.active)
+                return false;
+
+            return TryGetStripAndLocalOrigin((int)(Main.LocalPlayer.Center.X / 16f), out int localStrip, out _)
+                && localStrip == stripId;
+        }
+
+        private static void HookRandomizeBackgroundBasedOnPlayer(On_WorldGen.orig_RandomizeBackgroundBasedOnPlayer orig, UnifiedRandom random, Player player)
+        {
+            if (!InfinityWorldSystem.IsInfinityWorld || InfinityWorldSystem.IsGeneratingStrip || SubworldLibraryCompat.IsSubworldActive || player == null || !player.active)
+            {
+                orig(random, player);
+                return;
+            }
+
+            if (!TryGetStripAndLocalOrigin((int)(player.Center.X / 16f), out int stripId, out int stripLocalOriginX))
+            {
+                orig(random, player);
+                return;
+            }
+
+            StripMetadata meta = GetOrCreateMetadataWithVisuals(stripId, stripLocalOriginX);
+            bool affectsLocalScreen = IsLocalPlayerInStrip(stripId);
+            StripBiomeVisuals previousLive = affectsLocalScreen ? null : StripBiomeVisuals.CaptureCurrent(cropStartX: 0);
+
+            if (!affectsLocalScreen || _appliedVisualsStripId != stripId)
+                meta.Visuals.ApplyStyles(suppressFlash: true);
+            meta.Visuals.ApplyAnchoredBounds(stripLocalOriginX);
+
+            orig(random, player);
+
+            meta.Visuals.CaptureSurfaceBGsFromLive();
+            _visualsRevision++;
+
+            if (affectsLocalScreen)
+            {
+                _appliedVisualsStripId = stripId;
+                _appliedVisualsOriginX = stripLocalOriginX;
+                _appliedVisualsRevision = _visualsRevision;
+            }
+            else if (previousLive != null)
+            {
+                previousLive.ApplyStyles(suppressFlash: true);
+                previousLive.ApplyRawBounds();
+            }
+
+            if (Main.netMode == NetmodeID.Server)
+                BroadcastRegistry();
+        }
+
+        private static void HookRandomizeTreeStyleBasedOnWorldPosition(On_TreeTopsInfo.orig_RandomizeTreeStyleBasedOnWorldPosition orig, TreeTopsInfo self, UnifiedRandom rand, Vector2 worldPosition)
+        {
+            if (!InfinityWorldSystem.IsInfinityWorld || InfinityWorldSystem.IsGeneratingStrip || SubworldLibraryCompat.IsSubworldActive)
+            {
+                orig(self, rand, worldPosition);
+                return;
+            }
+
+            if (!TryGetStripAndLocalOrigin((int)(worldPosition.X / 16f), out int stripId, out int stripLocalOriginX))
+            {
+                orig(self, rand, worldPosition);
+                return;
+            }
+
+            StripMetadata meta = GetOrCreateMetadataWithVisuals(stripId, stripLocalOriginX);
+            bool affectsLocalScreen = IsLocalPlayerInStrip(stripId);
+            StripBiomeVisuals previousLive = affectsLocalScreen ? null : StripBiomeVisuals.CaptureCurrent(cropStartX: 0);
+
+            if (!affectsLocalScreen || _appliedVisualsStripId != stripId)
+                meta.Visuals.ApplyStyles(suppressFlash: true);
+            meta.Visuals.ApplyAnchoredBounds(stripLocalOriginX);
+
+            orig(self, rand, worldPosition);
+
+            meta.Visuals.CaptureTreeTopsAndStylesFromLive();
+            _visualsRevision++;
+
+            if (affectsLocalScreen)
+            {
+                _appliedVisualsStripId = stripId;
+                _appliedVisualsOriginX = stripLocalOriginX;
+                _appliedVisualsRevision = _visualsRevision;
+            }
+            else if (previousLive != null)
+            {
+                previousLive.ApplyStyles(suppressFlash: true);
+                previousLive.ApplyRawBounds();
+            }
+
+            if (Main.netMode == NetmodeID.Server)
+                BroadcastRegistry();
+        }
+
+        private static void HookProjectileKillMoonGlobe(On_Projectile.orig_Kill orig, Projectile self)
+        {
+            if (self == null
+                || self.type != ProjectileID.MoonGlobe
+                || !InfinityWorldSystem.IsInfinityWorld
+                || InfinityWorldSystem.IsGeneratingStrip
+                || SubworldLibraryCompat.IsSubworldActive
+                || Main.netMode == NetmodeID.MultiplayerClient)
+            {
+                orig(self);
+                return;
+            }
+
+            if (!TryGetStripAndLocalOrigin((int)(self.Center.X / 16f), out int stripId, out int stripLocalOriginX))
+            {
+                orig(self);
+                return;
+            }
+
+            StripMetadata meta = GetOrCreateMetadataWithVisuals(stripId, stripLocalOriginX);
+            bool affectsLocalScreen = IsLocalPlayerInStrip(stripId);
+            int previousMoon = Main.moonType;
+
+            Main.moonType = meta.Visuals.MoonType;
+            orig(self);
+
+            meta.Visuals.MoonType = Main.moonType;
+            _visualsRevision++;
+
+            if (affectsLocalScreen)
+            {
+                _appliedVisualsStripId = stripId;
+                _appliedVisualsOriginX = stripLocalOriginX;
+                _appliedVisualsRevision = _visualsRevision;
+            }
+            else
+            {
+                Main.moonType = previousMoon;
+            }
+
+            if (Main.netMode == NetmodeID.Server)
+                BroadcastRegistry();
         }
 
         public static string GetWorldDisplayName(int stripId)
@@ -239,6 +497,8 @@ namespace infiniteworlds
                 };
                 if (!string.IsNullOrEmpty(m.CustomName))
                     entry["CustomName"] = m.CustomName;
+                if (m.Visuals != null)
+                    entry["Visuals"] = m.Visuals.SaveToTag();
                 list.Add(entry);
             }
 
@@ -265,9 +525,11 @@ namespace infiniteworlds
                     HasDungeon = st.GetBool("HasDungeon"),
                     DungeonGlobalX = Math.Clamp(st.GetInt("DungeonGlobalX"), 50, InfinityWorldSystem.TotalWorldWidth - 50),
                     DungeonTileY = Math.Clamp(st.GetInt("DungeonTileY"), 50, InfinityWorldSystem.WindowHeight - 50),
-                    CustomName = st.GetString("CustomName") ?? string.Empty
+                    CustomName = st.GetString("CustomName") ?? string.Empty,
+                    Visuals = st.ContainsKey("Visuals") ? StripBiomeVisuals.LoadFromTag(st.GetCompound("Visuals")) : null
                 };
             }
+            _visualsRevision++;
         }
 
         public static void WriteRegistry(BinaryWriter writer)
@@ -282,6 +544,10 @@ namespace infiniteworlds
                 writer.Write(m.DungeonGlobalX);
                 writer.Write(m.DungeonTileY);
                 writer.Write(m.CustomName ?? string.Empty);
+                bool hasVisuals = m.Visuals != null;
+                writer.Write(hasVisuals);
+                if (hasVisuals)
+                    m.Visuals.Write(writer);
             }
         }
 
@@ -298,6 +564,7 @@ namespace infiniteworlds
                 int dungeonX = Math.Clamp(reader.ReadInt32(), 50, InfinityWorldSystem.TotalWorldWidth - 50);
                 int dungeonY = Math.Clamp(reader.ReadInt32(), 50, InfinityWorldSystem.WindowHeight - 50);
                 string customName = reader.ReadString();
+                StripBiomeVisuals visuals = reader.ReadBoolean() ? StripBiomeVisuals.Read(reader) : null;
 
                 if (stripId < 0 || stripId > InfinityWorldSystem.LastStripId)
                     continue;
@@ -310,9 +577,11 @@ namespace infiniteworlds
                     HasDungeon = hasDungeon,
                     DungeonGlobalX = dungeonX,
                     DungeonTileY = dungeonY,
-                    CustomName = customName ?? string.Empty
+                    CustomName = customName ?? string.Empty,
+                    Visuals = visuals
                 };
             }
+            _visualsRevision++;
         }
     }
 }

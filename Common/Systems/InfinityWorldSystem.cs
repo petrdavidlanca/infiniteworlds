@@ -574,6 +574,7 @@ namespace infiniteworlds
             GlobalPylonSystem.Load();
             TravelItemsSystem.Load();
             OceanBiomeSystem.Load();
+            StripMetadataSystem.Load();
             LoadMultiplayerHooks();
             LoadVisualShiftHooks();
             On_WorldGen.GenerateWorld += HookGenerateWorld;
@@ -592,6 +593,7 @@ namespace infiniteworlds
             GlobalPylonSystem.Unload();
             TravelItemsSystem.Unload();
             OceanBiomeSystem.Unload();
+            StripMetadataSystem.Unload();
             UnloadMultiplayerHooks();
             UnloadVisualShiftHooks();
 
@@ -880,6 +882,7 @@ namespace infiniteworlds
             TownNpcRegistrySystem.LoadFromTag(tag);
             GlobalPylonSystem.LoadFromTag(tag);
             StripMetadataSystem.LoadFromTag(tag);
+            StripMetadataSystem.EnsureSpawnStripHasVisuals();
             ThoriumCompat.LoadFromTag(tag);
 
             // Create initial unified cluster, refresh loop bounds from loaded strips/config, and normalize origin
@@ -936,6 +939,7 @@ namespace infiniteworlds
                 GlobalPylonSystem.RefreshVanillaPylons();
 
             StripMetadataSystem.SyncActiveDungeonCoordinates();
+            StripMetadataSystem.SyncActiveStripVisuals(allowFlash: false);
             InfinitySpawnPlayer.SyncAllLocalBedsForCurrentWindow();
             MagicStorageCompat.SyncAllPlayerLocatorsForCurrentWindow();
             FargosCompat.SyncWorldCoordinatesForCurrentWindow();
@@ -1041,13 +1045,15 @@ namespace infiniteworlds
                 mainGenSw.Stop();
                 RecordStripGenerationDuration(mainGenSw.Elapsed.TotalSeconds);
             }
+            StripBiomeVisuals spawnVisuals = StripBiomeVisuals.CaptureCurrent(cropStartX: 0);
             StripMetadataSystem.RecordStrip(
                 StartStripId,
                 WorldGen.crimson,
                 SpecialSeedState.CaptureCurrent().DetectFlavor(),
                 hasDungeon: Main.dungeonX > 50 && Main.dungeonX < WindowWidth - 50,
                 dungeonGlobalX: startStripFirstSlice * SliceWidth + Main.dungeonX,
-                dungeonTileY: Main.dungeonY);
+                dungeonTileY: Main.dungeonY,
+                visuals: spawnVisuals);
             ThoriumCompat.CaptureStripCoordinates(StartStripId, cropStartX: 0);
 
             // Pre-generate immediate neighbor strips so exploring past either Ocean has zero freeze
@@ -1078,9 +1084,11 @@ namespace infiniteworlds
             if (!IsInfinityWorld || _isGeneratingStrip || _isShifting || SubworldLibraryCompat.IsSubworldActive)
                 return;
 
-            // Clients only refresh their minimap; the server owns cluster streaming, pre-gen, and registries
+            // Clients only refresh their minimap & active world biome visuals; the server owns cluster streaming, pre-gen, and registries
             if (Main.netMode == NetmodeID.MultiplayerClient)
             {
+                StripMetadataSystem.SyncActiveStripVisuals(allowFlash: false);
+
                 if (_mapDirty && (Main.mapStyle > 0 || Main.mapFullscreen))
                 {
                     _mapDirty = false;
@@ -1111,6 +1119,8 @@ namespace infiniteworlds
 
             if (!Main.dedServ)
             {
+                StripMetadataSystem.SyncActiveStripVisuals(allowFlash: false);
+
                 if (_mapDirty && (Main.mapStyle > 0 || Main.mapFullscreen))
                 {
                     _mapDirty = false;
