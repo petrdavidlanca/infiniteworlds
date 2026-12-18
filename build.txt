@@ -1,3 +1,4 @@
 displayName = Infinite Worlds
 author = pitrddog
 version = 1.1.1
+homepage = https://github.com/petrdavidlanca/infiniteworlds

@@ -6,6 +6,9 @@
 
 Expands any Terraria world into an Infinite World.
 
+- **Discord:** https://discord.gg/rkrbXM7ER
+- **GitHub:** https://github.com/petrdavidlanca/infiniteworlds
+
 ## Features
 
 - **Seamless Exploration** - Travel endlessly East or West with smooth, flash-free transitions.

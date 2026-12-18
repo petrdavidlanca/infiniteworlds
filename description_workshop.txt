@@ -17,3 +17,9 @@ Expands any Terraria world into an Infinite World.
 [*][b]Config & Variety[/b] - Mid-game [b]Generate New Worlds[/b] and [b]Loop World Edges[/b] toggles, alternating Evil biomes and ore tiers, all 8 special seeds (0-100% chance), boss-fight generation pause, and idle server pre-generation.
 [*][b]Commands & Languages[/b] - [b]/towns[/b], [b]/regroup[/b], [b]/namepylon[/b], [b]/infinity[/b], [b]/tp[/b], [b]/gen[/b] in 9 languages (EN, DE, ES, FR, IT, PL, PT-BR, RU, ZH-Hans).
 [/list]
+
+[h2]Links[/h2]
+[list]
+[*][url=https://discord.gg/rkrbXM7ER]Discord[/url]
+[*][url=https://github.com/petrdavidlanca/infiniteworlds]GitHub[/url]
+[/list]
