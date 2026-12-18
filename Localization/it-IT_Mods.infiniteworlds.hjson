@@ -51,10 +51,7 @@ Configs: {
 
 	InfinityClientConfig: {
 		DisplayName: Impostazioni Client di Infinite Worlds
-
-		Headers: {
-			HUD: HUD e visualizzazione
-		}
+		Headers.HUD: HUD e visualizzazione
 
 		ShowCoordsOnlyInInventory: {
 			Label: Mostra coordinate X solo nell'inventario
@@ -69,7 +66,9 @@ HUD: {
 }
 
 Map: {
-	AtlasHeader: Atlante dei continenti ({0} scoperti)
+	AtlasHeader: "{0} mondi scoperti"
+	AtlasHeaderSingle: "{0} mondo scoperto"
+	WorldDefaultName: Mondo #{0}
 	West: Ovest
 	East: Est
 	ClickToTeleport: " — Clicca per teletrasportarti!"
@@ -80,7 +79,7 @@ Map: {
 	YourBedTooltip: Il tuo letto — Fascia #{0} (X: {1})
 	DistantPlayerTooltip: "{0} (Fascia #{1}, X: {2}, {3} {4}){5}"
 	AtlasPlayerTooltip: "{0} (Fascia #{1}){2}"
-	ContinentTooltip: Continente #{0} [{1}]  |  X: {2} a {3}  |  {4} Pilone/i
+	ContinentTooltip: "{0} [{1}]  |  X: {2} a {3}  |  {4} Pilone/i"
 	SpawnTag: Spawn
 	Crimson: Cremisi
 	Corruption: Corruzione
@@ -134,6 +133,9 @@ Messages: {
 	RenameStandCloser: Avvicinati entro 15 blocchi a un Pilone per rinominarlo.
 	RenameCleared: Etichetta personalizzata rimossa. Il Pilone ora è '{0}'.
 	RenameSuccess: Pilone rinominato in '{0}'.
+	RenameWorldNoPlayer: Impossibile individuare il tuo giocatore per rinominare questo mondo.
+	RenameWorldCleared: Nome personalizzato rimosso. Il mondo ora è '{0}'.
+	RenameWorldSuccess: Mondo #{0} rinominato in '{1}'.
 }
 
 Commands: {
@@ -169,6 +171,11 @@ Commands: {
 	NamePylon: {
 		Description: Rinomina il Pilone vicino a te (o cancella la sua etichetta personalizzata).
 		EmptyLabel: L'etichetta non può essere vuota. Uso: {0}
+	}
+
+	NameWorld: {
+		Description: Dai un nome al mondo in cui ti trovi attualmente (o cancella il nome personalizzato).
+		EmptyName: Il nome del mondo non può essere vuoto. Uso: {0}
 	}
 
 	Regroup: {

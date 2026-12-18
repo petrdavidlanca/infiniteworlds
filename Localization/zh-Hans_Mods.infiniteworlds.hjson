@@ -51,10 +51,7 @@ Configs: {
 
 	InfinityClientConfig: {
 		DisplayName: Infinite Worlds 客户端设置
-
-		Headers: {
-			HUD: HUD 与显示
-		}
+		Headers.HUD: HUD 与显示
 
 		ShowCoordsOnlyInInventory: {
 			Label: 仅在打开背包时显示 X 坐标
@@ -69,7 +66,9 @@ HUD: {
 }
 
 Map: {
-	AtlasHeader: 大陆图集（已发现 {0}）
+	AtlasHeader: 已发现 {0} 个世界
+	AtlasHeaderSingle: 已发现 {0} 个世界
+	WorldDefaultName: 世界 #{0}
 	West: 西
 	East: 东
 	ClickToTeleport: " — 点击传送！"
@@ -80,7 +79,7 @@ Map: {
 	YourBedTooltip: 你的床 — 大陆 #{0} (X: {1})
 	DistantPlayerTooltip: "{0}（大陆 #{1}，X: {2}，{3} {4}）{5}"
 	AtlasPlayerTooltip: "{0}（大陆 #{1}）{2}"
-	ContinentTooltip: 大陆 #{0} [{1}]  |  X: {2} 至 {3}  |  {4} 座晶塔
+	ContinentTooltip: "{0} [{1}]  |  X: {2} 至 {3}  |  {4} 座晶塔"
 	SpawnTag: 出生点
 	Crimson: 猩红
 	Corruption: 腐化
@@ -134,6 +133,9 @@ Messages: {
 	RenameStandCloser: 请站在距离晶塔 15 格以内再重命名。
 	RenameCleared: 已清除自定义名称。晶塔现在名为“{0}”。
 	RenameSuccess: 已将晶塔重命名为“{0}”。
+	RenameWorldNoPlayer: 无法定位你的玩家以重命名当前世界。
+	RenameWorldCleared: 已清除自定义世界名称。世界现在名为“{0}”。
+	RenameWorldSuccess: 已将世界 #{0} 重命名为“{1}”。
 }
 
 Commands: {
@@ -169,6 +171,11 @@ Commands: {
 	NamePylon: {
 		Description: 重命名你身旁的晶塔（或清除自定义名称）。
 		EmptyLabel: 名称不能为空。用法: {0}
+	}
+
+	NameWorld: {
+		Description: 命名你当前所在的世界（或清除自定义名称）。
+		EmptyName: 世界名称不能为空。用法: {0}
 	}
 
 	Regroup: {

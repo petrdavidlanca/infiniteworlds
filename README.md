@@ -37,6 +37,7 @@ Expands any Terraria world into an Infinite World.
 | :--- | :--- |
 | `/towns [pylons \| npcs \| clusters]` | List registered Pylons, Town NPC homes, and active multiplayer regions. |
 | `/namepylon <label \| clear>` | Name or clear the custom label of the nearest Pylon. |
+| `/nameworld <name \| clear>` | Name or clear the custom name of the world you are currently in. |
 | `/regroup [playerName \| pull]` | Teleport to a teammate in multiplayer (or pull the party as host/admin). |
 | `/infinity [stats]` | Show world statistics, generated worlds, and active regions. |
 | `/tp <x \| spawn \| left \| right \| center> [tileY] [party]` | Teleport to any coordinate or world edge (admin/host). |

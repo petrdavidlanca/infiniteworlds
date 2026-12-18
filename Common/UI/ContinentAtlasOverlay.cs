@@ -199,7 +199,8 @@ namespace infiniteworlds
             {
                 _cachedHeaderCount = discoveredCount;
                 _cachedHeaderCulture = culture;
-                _cachedHeaderText = ModLocalization.Format("Map.AtlasHeader", discoveredCount);
+                string key = discoveredCount == 1 ? "Map.AtlasHeaderSingle" : "Map.AtlasHeader";
+                _cachedHeaderText = ModLocalization.Format(key, discoveredCount);
                 _cachedHeaderWidth = FontAssets.MouseText.Value.MeasureString(_cachedHeaderText).X * 0.72f;
             }
 
@@ -278,7 +279,21 @@ namespace infiniteworlds
                 : new Color(90, 140, 110);
             sb.Draw(pixel, new Rectangle(cardRect.X + 2, cardRect.Y + 2, cardRect.Width - 4, 3), accent);
 
-            string title = isSpawn ? $"#{stripId}*" : $"#{stripId}";
+            bool hasCustomName = hasMeta && !string.IsNullOrWhiteSpace(meta.CustomName);
+            string title;
+            if (hasCustomName)
+            {
+                int playerDots = PlayersByStripScratch.TryGetValue(stripId, out var dotPlayers) ? Math.Min(dotPlayers.Count, 3) : 0;
+                float maxTitleWidth = playerDots > 0
+                    ? Math.Max(36f, cardRect.Width - 10 - playerDots * 10)
+                    : cardRect.Width - 10;
+                title = TruncateToWidth(meta.CustomName, 0.68f, maxTitleWidth);
+            }
+            else
+            {
+                title = isSpawn ? $"#{stripId}*" : $"#{stripId}";
+            }
+
             Utils.DrawBorderStringFourWay(
                 sb,
                 FontAssets.MouseText.Value,
@@ -407,8 +422,24 @@ namespace infiniteworlds
                 string spawnTag = isSpawn ? $"{ModLocalization.Get("Map.SpawnTag")} | " : string.Empty;
                 int pCount = PylonsByStripScratch.TryGetValue(stripId, out var pl) ? pl.Count : 0;
 
-                mouseText = ModLocalization.Format("Map.ContinentTooltip", stripId, $"{spawnTag}{evilText}{flavorText}", $"{InfinityWorldSystem.ToDisplayX(startGlobalX):N0}", $"{InfinityWorldSystem.ToDisplayX(endGlobalX):N0}", pCount);
+                string worldName = StripMetadataSystem.GetWorldDisplayName(stripId);
+                mouseText = ModLocalization.Format("Map.ContinentTooltip", worldName, $"{spawnTag}{evilText}{flavorText}", $"{InfinityWorldSystem.ToDisplayX(startGlobalX):N0}", $"{InfinityWorldSystem.ToDisplayX(endGlobalX):N0}", pCount);
             }
+        }
+
+        private static string TruncateToWidth(string text, float scale, float maxWidth)
+        {
+            var font = FontAssets.MouseText.Value;
+            if (font.MeasureString(text).X * scale <= maxWidth)
+                return text;
+
+            const string ellipsis = "..";
+            float ellipsisWidth = font.MeasureString(ellipsis).X * scale;
+            int len = text.Length - 1;
+            while (len > 1 && font.MeasureString(text.Substring(0, len)).X * scale + ellipsisWidth > maxWidth)
+                len--;
+
+            return text.Substring(0, Math.Max(1, len)).TrimEnd() + ellipsis;
         }
 
         private static void DrawBorder(SpriteBatch sb, Texture2D pixel, Rectangle rect, Color color, int thickness)

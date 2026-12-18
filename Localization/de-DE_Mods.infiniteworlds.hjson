@@ -51,10 +51,7 @@ Configs: {
 
 	InfinityClientConfig: {
 		DisplayName: Infinite Worlds Clienteinstellungen
-
-		Headers: {
-			HUD: HUD & Anzeige
-		}
+		Headers.HUD: HUD & Anzeige
 
 		ShowCoordsOnlyInInventory: {
 			Label: X-Koordinaten nur im Inventar anzeigen
@@ -69,7 +66,9 @@ HUD: {
 }
 
 Map: {
-	AtlasHeader: Kontinent-Atlas ({0} entdeckt)
+	AtlasHeader: "{0} Welten entdeckt"
+	AtlasHeaderSingle: "{0} Welt entdeckt"
+	WorldDefaultName: Welt #{0}
 	West: Westen
 	East: Osten
 	ClickToTeleport: " — Zum Teleportieren klicken!"
@@ -80,7 +79,7 @@ Map: {
 	YourBedTooltip: Dein Bett — Abschnitt #{0} (X: {1})
 	DistantPlayerTooltip: "{0} (Abschnitt #{1}, X: {2}, {3} {4}){5}"
 	AtlasPlayerTooltip: "{0} (Abschnitt #{1}){2}"
-	ContinentTooltip: Kontinent #{0} [{1}]  |  X: {2} bis {3}  |  {4} Pylon(e)
+	ContinentTooltip: "{0} [{1}]  |  X: {2} bis {3}  |  {4} Pylon(e)"
 	SpawnTag: Spawn
 	Crimson: Purpur
 	Corruption: Verderben
@@ -134,6 +133,9 @@ Messages: {
 	RenameStandCloser: Stelle dich innerhalb von 15 Blöcken zu einem Pylon, um ihn umzubenennen.
 	RenameCleared: Eigener Name gelöscht. Der Pylon heißt jetzt „{0}“.
 	RenameSuccess: Pylon umbenannt in „{0}“.
+	RenameWorldNoPlayer: Dein Spieler konnte nicht gefunden werden, um diese Welt umzubenennen.
+	RenameWorldCleared: Eigener Weltname gelöscht. Die Welt heißt jetzt „{0}“.
+	RenameWorldSuccess: Welt #{0} umbenannt in „{1}“.
 }
 
 Commands: {
@@ -169,6 +171,11 @@ Commands: {
 	NamePylon: {
 		Description: Benennt den Pylon in deiner Nähe um (oder löscht den eigenen Namen).
 		EmptyLabel: Der Name darf nicht leer sein. Verwendung: {0}
+	}
+
+	NameWorld: {
+		Description: Benennt die Welt um, in der du dich gerade befindest (oder löscht den eigenen Namen).
+		EmptyName: Der Weltname darf nicht leer sein. Verwendung: {0}
 	}
 
 	Regroup: {

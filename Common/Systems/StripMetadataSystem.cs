@@ -28,6 +28,7 @@ namespace infiniteworlds
         public bool HasDungeon;
         public int DungeonGlobalX;
         public int DungeonTileY;
+        public string CustomName = string.Empty;
     }
 
     public static class StripMetadataSystem
@@ -54,6 +55,10 @@ namespace infiniteworlds
 
         public static void RecordStrip(int stripId, bool isCrimson, StripFlavor flavor, bool hasDungeon, int dungeonGlobalX, int dungeonTileY, bool broadcast = true)
         {
+            string existingName = Metadata.TryGetValue(stripId, out StripMetadata existing)
+                ? existing.CustomName ?? string.Empty
+                : string.Empty;
+
             Metadata[stripId] = new StripMetadata
             {
                 StripId = stripId,
@@ -61,13 +66,69 @@ namespace infiniteworlds
                 Flavor = SanitizeFlavor(flavor),
                 HasDungeon = hasDungeon,
                 DungeonGlobalX = Math.Clamp(dungeonGlobalX, 50, InfinityWorldSystem.TotalWorldWidth - 50),
-                DungeonTileY = Math.Clamp(dungeonTileY, 50, InfinityWorldSystem.WindowHeight - 50)
+                DungeonTileY = Math.Clamp(dungeonTileY, 50, InfinityWorldSystem.WindowHeight - 50),
+                CustomName = existingName
             };
 
             if (broadcast && Main.netMode == NetmodeID.Server)
             {
                 BroadcastRegistry();
             }
+        }
+
+        public static string GetWorldDisplayName(int stripId)
+        {
+            if (Metadata.TryGetValue(stripId, out StripMetadata meta) && !string.IsNullOrWhiteSpace(meta.CustomName))
+                return meta.CustomName;
+
+            return ModLocalization.Format("Map.WorldDefaultName", stripId);
+        }
+
+        public static bool TryRenameCurrentWorld(Player player, string newName, out string message)
+        {
+            message = string.Empty;
+            if (player == null || !player.active)
+            {
+                message = ModLocalization.Get("Messages.RenameWorldNoPlayer");
+                return false;
+            }
+
+            WorldCluster cluster = InfinityWorldSystem.GetClusterForPlayer(player);
+            if (cluster == null || !cluster.Active)
+            {
+                message = ModLocalization.Get("Messages.RenameNoRegion");
+                return false;
+            }
+
+            int playerGlobalX = Math.Clamp(cluster.LocalToGlobalX((int)(player.Center.X / 16f)), 0, InfinityWorldSystem.TotalWorldWidth - 1);
+            int stripId = InfinityWorldSystem.GetStripId(playerGlobalX / InfinityWorldSystem.SliceWidth);
+
+            string cleaned = (newName ?? string.Empty).Trim();
+            if (cleaned.Length > 32)
+                cleaned = cleaned.Substring(0, 32).TrimEnd();
+
+            if (!Metadata.TryGetValue(stripId, out StripMetadata meta))
+            {
+                meta = new StripMetadata
+                {
+                    StripId = stripId,
+                    IsCrimson = WorldGen.crimson,
+                    Flavor = StripFlavor.Normal,
+                    HasDungeon = false,
+                    DungeonGlobalX = 50,
+                    DungeonTileY = 50
+                };
+                Metadata[stripId] = meta;
+            }
+
+            meta.CustomName = cleaned;
+            if (Main.netMode == NetmodeID.Server)
+                BroadcastRegistry();
+
+            message = string.IsNullOrEmpty(cleaned)
+                ? ModLocalization.Format("Messages.RenameWorldCleared", GetWorldDisplayName(stripId))
+                : ModLocalization.Format("Messages.RenameWorldSuccess", stripId, cleaned);
+            return true;
         }
 
         /// <summary>
@@ -167,7 +228,7 @@ namespace infiniteworlds
             var list = new List<TagCompound>(Metadata.Count);
             foreach (StripMetadata m in Metadata.Values)
             {
-                list.Add(new TagCompound
+                var entry = new TagCompound
                 {
                     ["StripId"] = m.StripId,
                     ["IsCrimson"] = m.IsCrimson,
@@ -175,7 +236,10 @@ namespace infiniteworlds
                     ["HasDungeon"] = m.HasDungeon,
                     ["DungeonGlobalX"] = m.DungeonGlobalX,
                     ["DungeonTileY"] = m.DungeonTileY
-                });
+                };
+                if (!string.IsNullOrEmpty(m.CustomName))
+                    entry["CustomName"] = m.CustomName;
+                list.Add(entry);
             }
 
             tag["StripMetadata"] = list;
@@ -200,7 +264,8 @@ namespace infiniteworlds
                     Flavor = SanitizeFlavor((StripFlavor)st.GetByte("Flavor")),
                     HasDungeon = st.GetBool("HasDungeon"),
                     DungeonGlobalX = Math.Clamp(st.GetInt("DungeonGlobalX"), 50, InfinityWorldSystem.TotalWorldWidth - 50),
-                    DungeonTileY = Math.Clamp(st.GetInt("DungeonTileY"), 50, InfinityWorldSystem.WindowHeight - 50)
+                    DungeonTileY = Math.Clamp(st.GetInt("DungeonTileY"), 50, InfinityWorldSystem.WindowHeight - 50),
+                    CustomName = st.GetString("CustomName") ?? string.Empty
                 };
             }
         }
@@ -216,6 +281,7 @@ namespace infiniteworlds
                 writer.Write(m.HasDungeon);
                 writer.Write(m.DungeonGlobalX);
                 writer.Write(m.DungeonTileY);
+                writer.Write(m.CustomName ?? string.Empty);
             }
         }
 
@@ -231,6 +297,7 @@ namespace infiniteworlds
                 bool hasDungeon = reader.ReadBoolean();
                 int dungeonX = Math.Clamp(reader.ReadInt32(), 50, InfinityWorldSystem.TotalWorldWidth - 50);
                 int dungeonY = Math.Clamp(reader.ReadInt32(), 50, InfinityWorldSystem.WindowHeight - 50);
+                string customName = reader.ReadString();
 
                 if (stripId < 0 || stripId > InfinityWorldSystem.LastStripId)
                     continue;
@@ -242,7 +309,8 @@ namespace infiniteworlds
                     Flavor = flavor,
                     HasDungeon = hasDungeon,
                     DungeonGlobalX = dungeonX,
-                    DungeonTileY = dungeonY
+                    DungeonTileY = dungeonY,
+                    CustomName = customName ?? string.Empty
                 };
             }
         }

@@ -51,10 +51,7 @@ Configs: {
 
 	InfinityClientConfig: {
 		DisplayName: Клиентские настройки Infinite Worlds
-
-		Headers: {
-			HUD: Интерфейс и отображение
-		}
+		Headers.HUD: Интерфейс и отображение
 
 		ShowCoordsOnlyInInventory: {
 			Label: Показывать координату X только в инвентаре
@@ -69,7 +66,9 @@ HUD: {
 }
 
 Map: {
-	AtlasHeader: Атлас континентов ({0} открыто)
+	AtlasHeader: Открыто миров: {0}
+	AtlasHeaderSingle: Открыт {0} мир
+	WorldDefaultName: Мир #{0}
 	West: Запад
 	East: Восток
 	ClickToTeleport: " — Нажмите для телепортации!"
@@ -80,7 +79,7 @@ Map: {
 	YourBedTooltip: Ваша кровать — Полоса #{0} (X: {1})
 	DistantPlayerTooltip: "{0} (Полоса #{1}, X: {2}, {3} {4}){5}"
 	AtlasPlayerTooltip: "{0} (Полоса #{1}){2}"
-	ContinentTooltip: Континент #{0} [{1}]  |  X: {2} до {3}  |  Пилонов: {4}
+	ContinentTooltip: "{0} [{1}]  |  X: {2} до {3}  |  Пилонов: {4}"
 	SpawnTag: Спавн
 	Crimson: Багрянец
 	Corruption: Порча
@@ -134,6 +133,9 @@ Messages: {
 	RenameStandCloser: Подойдите на расстояние не более 15 блоков к пилону, чтобы переименовать его.
 	RenameCleared: Пользовательское имя удалено. Теперь пилон называется «{0}».
 	RenameSuccess: Пилон переименован в «{0}».
+	RenameWorldNoPlayer: Не удалось определить вашего игрока для переименования этого мира.
+	RenameWorldCleared: Пользовательское имя мира удалено. Теперь мир называется «{0}».
+	RenameWorldSuccess: Мир #{0} переименован в «{1}».
 }
 
 Commands: {
@@ -169,6 +171,11 @@ Commands: {
 	NamePylon: {
 		Description: Переименовывает ближайший пилон (или сбрасывает пользовательское имя).
 		EmptyLabel: Имя не может быть пустым. Использование: {0}
+	}
+
+	NameWorld: {
+		Description: Задаёт название мира, в котором вы сейчас находитесь (или сбрасывает его).
+		EmptyName: Название мира не может быть пустым. Использование: {0}
 	}
 
 	Regroup: {
