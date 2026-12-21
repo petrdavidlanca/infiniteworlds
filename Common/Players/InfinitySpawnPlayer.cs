@@ -20,6 +20,7 @@ namespace infiniteworlds
 
         private readonly Dictionary<string, (int X, int Y)> _bedsByWorld = new();
         private (int X, int Y)? _legacyMigratedBed;
+        private string _loadedWorldBedKey;
 
         public static void LoadHooks()
         {
@@ -56,14 +57,11 @@ namespace infiniteworlds
                 _bedsByWorld.Remove(key);
         }
 
-        public override void OnEnterWorld()
+        private void EnsureCurrentWorldBedLoaded()
         {
-            HasReturnPortal = false;
-            ReturnOriginGlobalX = -1;
-            ReturnOriginPosY = 0f;
-
             if (!InfinityWorldSystem.IsInfinityWorld)
             {
+                _loadedWorldBedKey = null;
                 HasGlobalBed = false;
                 GlobalBedX = -1;
                 GlobalBedY = -1;
@@ -71,6 +69,10 @@ namespace infiniteworlds
             }
 
             string key = GetCurrentWorldBedKey();
+            if (_loadedWorldBedKey == key)
+                return;
+
+            _loadedWorldBedKey = key;
             if (_bedsByWorld.TryGetValue(key, out var saved))
             {
                 HasGlobalBed = true;
@@ -87,10 +89,36 @@ namespace infiniteworlds
             }
             else
             {
-                HasGlobalBed = false;
-                GlobalBedX = -1;
-                GlobalBedY = -1;
+                // Adopt an existing vanilla bed when converting a pre-mod world into an Infinite World
+                if (Player.SpawnX <= 0 || Player.SpawnY <= 0)
+                    Player.FindSpawn();
+
+                if (Player.SpawnX > 0 && Player.SpawnY > 0 && Player.SpawnX < InfinityWorldSystem.WindowWidth && Player.SpawnY < InfinityWorldSystem.WindowHeight)
+                {
+                    HasGlobalBed = true;
+                    GlobalBedX = Math.Clamp(InfinityWorldSystem.LocalToGlobalX(Player.SpawnX), 50, InfinityWorldSystem.TotalWorldWidth - 50);
+                    GlobalBedY = Math.Clamp(Player.SpawnY, 50, InfinityWorldSystem.WindowHeight - 50);
+                    _bedsByWorld[key] = (GlobalBedX, GlobalBedY);
+                }
+                else
+                {
+                    HasGlobalBed = false;
+                    GlobalBedX = -1;
+                    GlobalBedY = -1;
+                }
             }
+        }
+
+        public override void OnEnterWorld()
+        {
+            HasReturnPortal = false;
+            ReturnOriginGlobalX = -1;
+            ReturnOriginPosY = 0f;
+            _loadedWorldBedKey = null;
+
+            EnsureCurrentWorldBedLoaded();
+            if (!InfinityWorldSystem.IsInfinityWorld)
+                return;
 
             SyncLocalBedForWindow(Player);
             MagicStorageCompat.SyncPlayerLocatorsForCurrentWindow(Player);
@@ -118,6 +146,7 @@ namespace infiniteworlds
         {
             _bedsByWorld.Clear();
             _legacyMigratedBed = null;
+            _loadedWorldBedKey = null;
             HasGlobalBed = false;
             GlobalBedX = -1;
             GlobalBedY = -1;
@@ -353,6 +382,7 @@ namespace infiniteworlds
             if (InfinityWorldSystem.IsInfinityWorld && self.whoAmI == Main.myPlayer)
             {
                 var spawnPlayer = self.GetModPlayer<InfinitySpawnPlayer>();
+                spawnPlayer.EnsureCurrentWorldBedLoaded();
 
                 if (Main.netMode == NetmodeID.SinglePlayer)
                 {
@@ -430,6 +460,7 @@ namespace infiniteworlds
             if (InfinityWorldSystem.IsInfinityWorld && self.whoAmI == Main.myPlayer)
             {
                 var spawnPlayer = self.GetModPlayer<InfinitySpawnPlayer>();
+                spawnPlayer.EnsureCurrentWorldBedLoaded();
                 if (!spawnPlayer.HasGlobalBed)
                     return;
 

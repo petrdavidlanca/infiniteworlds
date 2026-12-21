@@ -47,7 +47,7 @@ Expands any Terraria world into an Infinite World.
 
 1. Subscribe to **Infinite Worlds** on the Steam Workshop (or build from source below).
 2. Enable the mod in **tModLoader**.
-3. Create a new Small, Medium, or Large world and start exploring East or West!
+3. Open an existing world or create a new Small, Medium, or Large world and start exploring East or West!
 
 ## Building from Source
 

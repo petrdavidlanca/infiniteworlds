@@ -98,7 +98,8 @@ namespace infiniteworlds
                 return _cachedSliceDirectory;
 
             string worldPath = Main.ActiveWorldFileData?.Path;
-            if (!string.IsNullOrEmpty(worldPath))
+            bool isCloud = Main.ActiveWorldFileData?.IsCloudSave ?? false;
+            if (!string.IsNullOrEmpty(worldPath) && !isCloud && Path.IsPathRooted(worldPath))
                 return Path.ChangeExtension(worldPath, null) + "_InfinitySlices";
 
             return Path.Combine(Main.WorldPath, $"InfinityWorld_{Main.worldID}_Slices");

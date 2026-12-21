@@ -620,6 +620,74 @@ namespace infiniteworlds
             _clusterPlayerBuckets = Array.Empty<List<Player>>();
         }
 
+        public override void OnWorldLoad()
+        {
+            if (IsInfinityWorld || _isGeneratingStrip || SubworldLibraryCompat.IsSubworldActive || Main.netMode == NetmodeID.MultiplayerClient)
+                return;
+
+            if (!IsSupportedWorldSize(Main.maxTilesX, Main.maxTilesY))
+                return;
+
+            ConvertExistingWorldToInfinity();
+        }
+
+        private void ConvertExistingWorldToInfinity()
+        {
+            ConfigureWorldDimensions(Main.maxTilesX, Main.maxTilesY);
+            IsInfinityWorld = true;
+            IsSplitMode = false;
+
+            int seed = Main.ActiveWorldFileData?.Seed ?? WorldGen._genRandSeed;
+            if (seed == 0)
+                seed = Main.worldID != 0 ? Main.worldID : unchecked((Main.worldName?.GetHashCode() ?? 0x517CC1B7) ^ 0x1F123BB5);
+            MasterSeed = seed;
+
+            _cachedSliceDirectory = GetSliceDirectory();
+            Directory.CreateDirectory(_cachedSliceDirectory);
+            _needsInitialFrame = false;
+
+            TownNpcRegistrySystem.Clear();
+            GlobalPylonSystem.Clear();
+            StripMetadataSystem.Clear();
+            GeneratedStrips.Clear();
+            StripGenDurationsSeconds.Clear();
+            BlendedSeams.Clear();
+            BlendedLoopSeams.Clear();
+
+            MasterOceanLevelY = ComputeInitialMasterOceanLevelY();
+
+            int origSpawnX = Math.Clamp(Main.spawnTileX, 400, WindowWidth - 400);
+            int startStripFirstSlice = StartStripId * StripSlices;
+            GlobalSpawnX = startStripFirstSlice * SliceWidth + origSpawnX;
+            int initialOrigin = Math.Clamp(startStripFirstSlice, 0, TotalSlices - WindowSlices);
+            Clusters = CreateUnifiedClusters(WindowSlices, initialOrigin);
+
+            // Snapshot the existing world as StartStripId without altering player-built frames or wiping existing .map exploration
+            SaveStripSlicesFromCurrentBuffer(StartStripId, cropStartX: 0, sliceCount: StripSlices, cacheSlices: false);
+            GeneratedStrips.Add(StartStripId);
+
+            StripBiomeVisuals spawnVisuals = StripBiomeVisuals.CaptureCurrent(cropStartX: 0);
+            StripMetadataSystem.RecordStrip(
+                StartStripId,
+                WorldGen.crimson,
+                SpecialSeedState.CaptureCurrent().DetectFlavor(),
+                hasDungeon: Main.dungeonX > 50 && Main.dungeonX < WindowWidth - 50,
+                dungeonGlobalX: startStripFirstSlice * SliceWidth + Main.dungeonX,
+                dungeonTileY: Main.dungeonY,
+                broadcast: false,
+                visuals: spawnVisuals);
+            ThoriumCompat.CaptureStripCoordinates(StartStripId, cropStartX: 0);
+
+            TownNpcRegistrySystem.CaptureActiveTownNpcsIntoRegistry();
+            GlobalPylonSystem.CaptureActivePylonsIntoRegistry();
+
+            RefreshLoopBounds();
+            SyncWindowRegistriesAndCompat();
+            BeginAsyncDiskDiagnosticsScan();
+
+            Mod.Logger.Info($"[infiniteworlds] Expanded pre-existing world '{Main.worldName}' ({WindowWidth}x{WindowHeight}) into an Infinite World at Strip #{StartStripId}.");
+        }
+
         public override void OnWorldUnload()
         {
             // Flush map whenever an active Infinity World is unloading (including before entering a SubworldLibrary subworld;
