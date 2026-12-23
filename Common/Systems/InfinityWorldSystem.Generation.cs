@@ -735,7 +735,9 @@ namespace infiniteworlds
             SpecialSeedState savedSeeds = SpecialSeedState.CaptureCurrent();
             ModWorldStateSnapshot savedModWorldState = ModWorldStateSnapshot.Capture();
             Point? savedFargoPyramid = FargosCompat.CaptureAndResetPyramidLocationForStripGen();
-            bool hasThoriumMidHardmodeOres = ThoriumCompat.HasUnlockedHardmodeMidOres();
+            int liveThoriumLodestone = ThoriumCompat.GetLodestoneSpawns();
+            int liveThoriumValadium = ThoriumCompat.GetValadiumSpawns();
+            bool liveThoriumIllumite = ThoriumCompat.IsIllumiteUnlocked();
             var savedRand = Main.rand;
 
             bool genIsCrimson = false;
@@ -850,7 +852,9 @@ namespace infiniteworlds
                     hmCobalt,
                     hmMythril,
                     hmAdamantite,
-                    hasThoriumMidHardmodeOres);
+                    liveThoriumLodestone,
+                    liveThoriumValadium,
+                    liveThoriumIllumite);
 
                 bool dungeonDissolved = CleanSlicedEdgeDungeon(cropStartX, sliceCount);
 
@@ -1120,7 +1124,9 @@ namespace infiniteworlds
             int savedCobalt,
             int savedMythril,
             int savedAdamantite,
-            bool hasThoriumMidHardmodeOres = false)
+            int thoriumLodestoneSpawns = 0,
+            int thoriumValadiumSpawns = 0,
+            bool thoriumIllumiteUnlocked = false)
         {
             if (!Main.hardMode)
                 return;
@@ -1136,43 +1142,18 @@ namespace infiniteworlds
 
             // 1. Classic Hardmode "V" (one diagonal Hallow arm + one diagonal World Evil arm from Underworld to Surface),
             // kept inland away from the Oceans.
-            int inlandMinX = Math.Min(stripMaxX - 100, stripMinX + 420);
-            int inlandMaxX = Math.Max(inlandMinX + 100, stripMaxX - 420);
             ApplyHardmodeVToBuffer(stripSeed, cropStartX, sliceCount, WorldGen.crimson);
 
-            // 2. Hardmode Ores (scaled by altar count and full Small-world reference area)
+            // 2. Vanilla Hardmode Ores matching WorldGen.SmashAltar() exactly (0 veins when WorldGen.altarCount == 0)
             ushort tier1 = savedCobalt > 0 ? (ushort)savedCobalt : TileID.Cobalt;
             ushort tier2 = savedMythril > 0 ? (ushort)savedMythril : TileID.Mythril;
             ushort tier3 = savedAdamantite > 0 ? (ushort)savedAdamantite : TileID.Adamantite;
 
+            int altarsToApply = Math.Min(WorldGen.altarCount, 30);
+            for (int a = 0; a < altarsToApply; a++)
+                ApplyVanillaAltarOreWave(a, tier1, tier2, tier3, cropStartX, sliceCount);
+
             double areaScale = (stripWidth * (double)WindowHeight) / (4200.0 * 1200.0);
-            int altarCycles = Math.Clamp(WorldGen.altarCount / 3, 1, 4);
-            double mult = areaScale * (0.65 + 0.35 * altarCycles);
-
-            int t1Count = (int)(110 * mult);
-            int t2Count = (int)(85 * mult);
-            int t3Count = (int)(65 * mult);
-
-            for (int i = 0; i < t1Count; i++)
-            {
-                int x = rng.Next(stripMinX, stripMaxX);
-                int y = rng.Next(surfaceY + 20, underworldY - 20);
-                WorldGen.OreRunner(x, y, rng.Next(5, 9), rng.Next(5, 9), tier1);
-            }
-
-            for (int i = 0; i < t2Count; i++)
-            {
-                int x = rng.Next(stripMinX, stripMaxX);
-                int y = rng.Next(rockY, underworldY - 20);
-                WorldGen.OreRunner(x, y, rng.Next(4, 8), rng.Next(4, 8), tier2);
-            }
-
-            for (int i = 0; i < t3Count; i++)
-            {
-                int x = rng.Next(stripMinX, stripMaxX);
-                int y = rng.Next((rockY + underworldY) / 2, underworldY - 15);
-                WorldGen.OreRunner(x, y, rng.Next(4, 7), rng.Next(4, 7), tier3);
-            }
 
             // 3. Hardmode / Post-Mech / Post-Plantera Underground Jungle Chlorophyte & Life Fruit
             int chloroBaseAttempts = NPC.downedPlantBoss ? 220 : (NPC.downedMechBossAny ? 140 : 85);
@@ -1207,15 +1188,85 @@ namespace infiniteworlds
                 }
             }
 
-            // 4. Thorium Mod Hardmode Ores (Lodestone & Valadium post-Coznix, Illumite post-Plantera)
+            // 4. Thorium Mod Hardmode Ores (exact FallenBeholder / GenerateIllumiteChunks algorithms)
             ThoriumCompat.ApplyProgressionOresToGeneratedStrip(
-                rng,
-                inlandMinX,
-                inlandMaxX,
-                rockY,
-                underworldY,
-                areaScale,
-                hasThoriumMidHardmodeOres);
+                cropStartX,
+                sliceCount,
+                thoriumLodestoneSpawns,
+                thoriumValadiumSpawns,
+                thoriumIllumiteUnlocked);
+        }
+
+        /// <summary>
+        /// Exact port of vanilla Terraria's WorldGen.SmashAltar() ore wave formula for altar index <paramref name="altarIndex"/>.
+        /// </summary>
+        private static void ApplyVanillaAltarOreWave(
+            int altarIndex,
+            ushort tier1,
+            ushort tier2,
+            ushort tier3,
+            int cropStartX,
+            int sliceCount)
+        {
+            int tier = altarIndex % 3;
+            int cycle = altarIndex / 3 + 1;
+            int stripWidth = sliceCount * SliceWidth;
+
+            ushort oreTile = tier switch
+            {
+                0 => tier1,
+                1 => tier2,
+                _ => tier3
+            };
+
+            bool isAlternateOre = oreTile == TileID.Palladium || oreTile == TileID.Orichalcum || oreTile == TileID.Titanium;
+
+            double count = ((stripWidth / 4200.0) * 310.0 - 85.0 * tier) * 0.85 / cycle;
+            if (tier == 0)
+                count *= 1.05;
+            if (isAlternateOre)
+                count *= 0.9;
+
+            int minX = Math.Clamp(cropStartX + 100, 10, WindowWidth - 10);
+            int maxX = Math.Clamp(cropStartX + stripWidth - 100, minX + 1, WindowWidth - 10);
+
+            int minY;
+            int maxY;
+            if (Main.remixWorld)
+            {
+                minY = tier switch
+                {
+                    0 => Math.Clamp((int)Main.worldSurface, 50, WindowHeight - 160),
+                    1 => Math.Clamp((int)Main.rockLayer, 50, WindowHeight - 160),
+                    _ => Math.Clamp((int)(Main.rockLayer + 25.0), 50, WindowHeight - 160)
+                };
+                maxY = tier switch
+                {
+                    0 => Math.Clamp(WindowHeight - 150, minY + 1, WindowHeight - 10),
+                    1 => Math.Clamp((int)((Main.rockLayer * 2.0 + WindowHeight - 350.0) / 3.0), minY + 1, WindowHeight - 10),
+                    _ => Math.Clamp(WindowHeight - 150, minY + 1, WindowHeight - 10)
+                };
+            }
+            else
+            {
+                minY = tier switch
+                {
+                    0 => Math.Clamp((int)Main.worldSurface, 50, WindowHeight - 160),
+                    1 => Math.Clamp((int)Main.rockLayer, 50, WindowHeight - 160),
+                    _ => Math.Clamp((int)((Main.rockLayer * 2.0 + WindowHeight) / 3.0), 50, WindowHeight - 160)
+                };
+                maxY = Math.Clamp(WindowHeight - 150, minY + 1, WindowHeight - 10);
+            }
+
+            int maxStrengthExclusive = tier == 0 ? 10 : 9;
+            var rand = WorldGen.genRand;
+            int veinCount = (int)count;
+            for (int i = 0; i < veinCount; i++)
+            {
+                int x = rand.Next(minX, maxX);
+                int y = rand.Next(minY, maxY);
+                WorldGen.OreRunner(x, y, rand.Next(5, maxStrengthExclusive), rand.Next(5, maxStrengthExclusive), oreTile);
+            }
         }
 
         private static void SeedJungleChlorophyteInBuffer(
@@ -1227,19 +1278,27 @@ namespace infiniteworlds
             double areaScale,
             int baseAttempts)
         {
-            if (stripMaxX <= stripMinX + 40 || underworldY <= rockY + 35)
+            int minY = Math.Clamp((int)((Main.worldSurface + Main.rockLayer) * 0.5), 50, WindowHeight - 210);
+            int maxY = Math.Clamp(WindowHeight - 200, minY + 1, WindowHeight - 20);
+            if (stripMaxX <= stripMinX + 40 || maxY <= minY + 10)
                 return;
 
             int chloroAttempts = (int)(baseAttempts * areaScale);
             for (int i = 0; i < chloroAttempts; i++)
             {
                 int cx = rng.Next(stripMinX + 20, stripMaxX - 20);
-                int cy = rng.Next(rockY, underworldY - 30);
+                int cy = rng.Next(minY, maxY);
                 Tile center = Main.tile[cx, cy];
                 if (!center.HasTile || center.TileType != TileID.Mud)
                     continue;
 
-                int radius = rng.Next(2, 4);
+                if (!IsInUndergroundJungleMud(cx, cy))
+                    continue;
+
+                if (!WorldGen.nearbyChlorophyte(cx, cy))
+                    continue;
+
+                int radius = rng.Next(1, 3);
                 for (int dx = -radius; dx <= radius; dx++)
                 {
                     for (int dy = -radius; dy <= radius; dy++)
@@ -1250,6 +1309,230 @@ namespace infiniteworlds
                         Tile t = Main.tile[cx + dx, cy + dy];
                         if (t.HasTile && t.TileType == TileID.Mud)
                             t.TileType = TileID.Chlorophyte;
+                    }
+                }
+            }
+        }
+
+        private static bool IsInUndergroundJungleMud(int cx, int cy)
+        {
+            ushort wall = Main.tile[cx, cy].WallType;
+            if (wall is WallID.JungleUnsafe or WallID.JungleUnsafe1 or WallID.JungleUnsafe2 or WallID.JungleUnsafe3 or WallID.JungleUnsafe4 or WallID.MudUnsafe)
+                return true;
+
+            for (int dx = -3; dx <= 3; dx++)
+            {
+                for (int dy = -3; dy <= 3; dy++)
+                {
+                    int nx = cx + dx;
+                    int ny = cy + dy;
+                    if (nx < 1 || nx >= WindowWidth - 1 || ny < 1 || ny >= WindowHeight - 1)
+                        continue;
+
+                    Tile t = Main.tile[nx, ny];
+                    if (t.HasTile && t.TileType == TileID.JungleGrass)
+                        return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static void CheckAndQueueProgressionOreMilestones()
+        {
+            int curAltars = WorldGen.altarCount;
+            int curLodestone = ThoriumCompat.GetLodestoneSpawns();
+            int curValadium = ThoriumCompat.GetValadiumSpawns();
+            bool curIllumite = ThoriumCompat.IsIllumiteUnlocked();
+
+            bool altarIncreased = curAltars > _lastSyncedAltarCount;
+            bool lodesIncreased = curLodestone > _lastSyncedThoriumLodestoneSpawns;
+            bool valadIncreased = curValadium > _lastSyncedThoriumValadiumSpawns;
+            bool illumIncreased = curIllumite && !_lastSyncedThoriumIllumite;
+
+            if (!altarIncreased && !lodesIncreased && !valadIncreased && !illumIncreased)
+                return;
+
+            _lastSyncedAltarCount = Math.Max(_lastSyncedAltarCount, curAltars);
+            _lastSyncedThoriumLodestoneSpawns = Math.Max(_lastSyncedThoriumLodestoneSpawns, curLodestone);
+            _lastSyncedThoriumValadiumSpawns = Math.Max(_lastSyncedThoriumValadiumSpawns, curValadium);
+            _lastSyncedThoriumIllumite |= curIllumite;
+
+            // Vanilla / Thorium already generated these ores inside the currently active strip(s)
+            var activeStripIds = new HashSet<int>();
+            for (int i = 0; i < Clusters.Length; i++)
+            {
+                WorldCluster c = Clusters[i];
+                if (!c.Active)
+                    continue;
+
+                int midGlobalX = c.LocalToGlobalX(c.LocalCenterX);
+                int sid = GetStripId(Math.Clamp(midGlobalX, 0, TotalWorldWidth - 1) / SliceWidth);
+                activeStripIds.Add(sid);
+                if (StripMetadataSystem.TryGet(sid, out StripMetadata activeMeta))
+                {
+                    activeMeta.AppliedAltarCount = Math.Max(activeMeta.AppliedAltarCount, _lastSyncedAltarCount);
+                    activeMeta.AppliedThoriumLodestoneSpawns = Math.Max(activeMeta.AppliedThoriumLodestoneSpawns, _lastSyncedThoriumLodestoneSpawns);
+                    activeMeta.AppliedThoriumValadiumSpawns = Math.Max(activeMeta.AppliedThoriumValadiumSpawns, _lastSyncedThoriumValadiumSpawns);
+                    activeMeta.AppliedThoriumIllumite |= _lastSyncedThoriumIllumite;
+                }
+            }
+
+            var queuedSet = new HashSet<int>(PendingProgressionOreStrips);
+            foreach (int stripId in CollectAllGeneratedStripIds())
+            {
+                if (activeStripIds.Contains(stripId) || stripId < 0 || stripId > LastStripId)
+                    continue;
+                if (!IsStripAlreadyOnDisk(stripId))
+                    continue;
+                if (queuedSet.Add(stripId))
+                    PendingProgressionOreStrips.Enqueue(stripId);
+            }
+        }
+
+        private static void ProcessNextPendingProgressionOreStrip()
+        {
+            while (PendingProgressionOreStrips.Count > 0)
+            {
+                int stripId = PendingProgressionOreStrips.Dequeue();
+                if (!IsStripAlreadyOnDisk(stripId))
+                    continue;
+
+                ApplyPendingProgressionOresToExistingStrip(stripId);
+                break;
+            }
+        }
+
+        private static void ApplyPendingProgressionOresToExistingStrip(int stripId)
+        {
+            int stripStartSlice = stripId * StripSlices;
+            int sliceCount = Math.Min(StripSlices, TotalSlices - stripStartSlice);
+            if (sliceCount <= 0)
+                return;
+
+            if (!StripMetadataSystem.TryGet(stripId, out StripMetadata meta))
+                return;
+
+            int missingAltarStart = meta.AppliedAltarCount;
+            int missingAltarEnd = Math.Min(_lastSyncedAltarCount, 30);
+            int missingLodestone = Math.Max(0, _lastSyncedThoriumLodestoneSpawns - meta.AppliedThoriumLodestoneSpawns);
+            int missingValadium = Math.Max(0, _lastSyncedThoriumValadiumSpawns - meta.AppliedThoriumValadiumSpawns);
+            bool needIllumite = _lastSyncedThoriumIllumite && !meta.AppliedThoriumIllumite;
+
+            if (missingAltarStart >= missingAltarEnd && missingLodestone <= 0 && missingValadium <= 0 && !needIllumite)
+                return;
+
+            bool anyLoadedInCluster = false;
+            for (int cIdx = 0; cIdx < Clusters.Length; cIdx++)
+            {
+                WorldCluster c = Clusters[cIdx];
+                if (!c.Active)
+                    continue;
+
+                for (int offset = 0; offset < c.SliceCount; offset++)
+                {
+                    int gs = c.GetGlobalSliceAtOffset(offset);
+                    if (gs >= stripStartSlice && gs < stripStartSlice + sliceCount)
+                    {
+                        anyLoadedInCluster = true;
+                        break;
+                    }
+                }
+                if (anyLoadedInCluster)
+                    break;
+            }
+
+            if (anyLoadedInCluster)
+            {
+                FlushActiveWindowToDisk(sync: true);
+                FlushPendingDiskWrites();
+            }
+
+            var slices = new SliceData[sliceCount];
+            for (int i = 0; i < sliceCount; i++)
+            {
+                SliceData sd = TryGetSliceDataForEdit(stripStartSlice + i);
+                if (sd == null || sd.Types.Length != SliceWidth * WindowHeight)
+                    return;
+                slices[i] = sd;
+            }
+
+            bool sameParityAsSpawn = ((stripId - StartStripId) & 1) == 0;
+            bool flipOres = !sameParityAsSpawn;
+            int baseCobalt = WorldGen.SavedOreTiers.Cobalt == TileID.Palladium ? TileID.Palladium : TileID.Cobalt;
+            int baseMythril = WorldGen.SavedOreTiers.Mythril == TileID.Orichalcum ? TileID.Orichalcum : TileID.Mythril;
+            int baseAdamantite = WorldGen.SavedOreTiers.Adamantite == TileID.Titanium ? TileID.Titanium : TileID.Adamantite;
+
+            ushort hmCobalt = (ushort)(flipOres ? (baseCobalt == TileID.Cobalt ? TileID.Palladium : TileID.Cobalt) : baseCobalt);
+            ushort hmMythril = (ushort)(flipOres ? (baseMythril == TileID.Mythril ? TileID.Orichalcum : TileID.Mythril) : baseMythril);
+            ushort hmAdamantite = (ushort)(flipOres ? (baseAdamantite == TileID.Adamantite ? TileID.Titanium : TileID.Adamantite) : baseAdamantite);
+
+            int savedNetMode = Main.netMode;
+            LiveTileBufferBackup liveTileBackup = null;
+
+            try
+            {
+                _isGeneratingStrip = true;
+                Main.netMode = NetmodeID.SinglePlayer;
+                liveTileBackup = CaptureOrReuseTileBackup();
+
+                for (int i = 0; i < sliceCount; i++)
+                    CopySliceTilesToBuffer(slices[i], i * SliceWidth);
+
+                for (int a = missingAltarStart; a < missingAltarEnd; a++)
+                    ApplyVanillaAltarOreWave(a, hmCobalt, hmMythril, hmAdamantite, cropStartX: 0, sliceCount);
+
+                if (missingLodestone > 0 || missingValadium > 0)
+                    ThoriumCompat.ApplyLodestoneValadiumWaves(missingLodestone, missingValadium, cropStartX: 0, sliceCount);
+
+                if (needIllumite)
+                    ThoriumCompat.ApplyIllumiteChunksExact();
+
+                for (int i = 0; i < sliceCount; i++)
+                    CopyBufferTilesIntoSlice(i * SliceWidth, slices[i]);
+            }
+            finally
+            {
+                liveTileBackup?.Restore();
+                Main.netMode = savedNetMode;
+                _isGeneratingStrip = false;
+            }
+
+            meta.AppliedAltarCount = Math.Max(meta.AppliedAltarCount, _lastSyncedAltarCount);
+            meta.AppliedThoriumLodestoneSpawns = Math.Max(meta.AppliedThoriumLodestoneSpawns, _lastSyncedThoriumLodestoneSpawns);
+            meta.AppliedThoriumValadiumSpawns = Math.Max(meta.AppliedThoriumValadiumSpawns, _lastSyncedThoriumValadiumSpawns);
+            meta.AppliedThoriumIllumite |= _lastSyncedThoriumIllumite;
+
+            for (int i = 0; i < sliceCount; i++)
+                EnqueueSliceSave(stripStartSlice + i, slices[i]);
+
+            if (anyLoadedInCluster)
+            {
+                for (int cIdx = 0; cIdx < Clusters.Length; cIdx++)
+                {
+                    WorldCluster c = Clusters[cIdx];
+                    if (!c.Active)
+                        continue;
+
+                    bool clusterTouched = false;
+                    for (int offset = 0; offset < c.SliceCount; offset++)
+                    {
+                        int gs = c.GetGlobalSliceAtOffset(offset);
+                        int relIdx = gs - stripStartSlice;
+                        if (relIdx < 0 || relIdx >= sliceCount)
+                            continue;
+
+                        int localStartX = (c.LocalStartSlice + offset) * SliceWidth;
+                        CopySliceTilesToBuffer(slices[relIdx], localStartX);
+                        FrameTileColumns(Math.Max(c.LocalStartX + 2, localStartX), Math.Min(c.LocalEndX - 3, localStartX + SliceWidth - 1));
+                        clusterTouched = true;
+                    }
+
+                    if (clusterTouched)
+                    {
+                        _mapDirty = true;
+                        if (Main.netMode == NetmodeID.Server)
+                            InvalidateServerClientSectionsForRange(c.LocalStartSlice, c.SliceCount);
                     }
                 }
             }

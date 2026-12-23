@@ -33,6 +33,10 @@ namespace infiniteworlds
         public int DungeonTileY;
         public string CustomName = string.Empty;
         public StripBiomeVisuals Visuals;
+        public int AppliedAltarCount;
+        public int AppliedThoriumLodestoneSpawns;
+        public int AppliedThoriumValadiumSpawns;
+        public bool AppliedThoriumIllumite;
     }
 
     public static class StripMetadataSystem
@@ -94,7 +98,11 @@ namespace infiniteworlds
                 DungeonGlobalX = Math.Clamp(dungeonGlobalX, 50, InfinityWorldSystem.TotalWorldWidth - 50),
                 DungeonTileY = Math.Clamp(dungeonTileY, 50, InfinityWorldSystem.WindowHeight - 50),
                 CustomName = existingName,
-                Visuals = resolvedVisuals
+                Visuals = resolvedVisuals,
+                AppliedAltarCount = existing != null ? existing.AppliedAltarCount : WorldGen.altarCount,
+                AppliedThoriumLodestoneSpawns = existing != null ? existing.AppliedThoriumLodestoneSpawns : ThoriumCompat.GetLodestoneSpawns(),
+                AppliedThoriumValadiumSpawns = existing != null ? existing.AppliedThoriumValadiumSpawns : ThoriumCompat.GetValadiumSpawns(),
+                AppliedThoriumIllumite = existing != null ? existing.AppliedThoriumIllumite : ThoriumCompat.IsIllumiteUnlocked()
             };
             _visualsRevision++;
 
@@ -499,6 +507,14 @@ namespace infiniteworlds
                     entry["CustomName"] = m.CustomName;
                 if (m.Visuals != null)
                     entry["Visuals"] = m.Visuals.SaveToTag();
+                if (m.AppliedAltarCount > 0)
+                    entry["AppliedAltarCount"] = m.AppliedAltarCount;
+                if (m.AppliedThoriumLodestoneSpawns > 0)
+                    entry["AppliedThoriumLodestone"] = m.AppliedThoriumLodestoneSpawns;
+                if (m.AppliedThoriumValadiumSpawns > 0)
+                    entry["AppliedThoriumValadium"] = m.AppliedThoriumValadiumSpawns;
+                if (m.AppliedThoriumIllumite)
+                    entry["AppliedThoriumIllumite"] = true;
                 list.Add(entry);
             }
 
@@ -526,7 +542,11 @@ namespace infiniteworlds
                     DungeonGlobalX = Math.Clamp(st.GetInt("DungeonGlobalX"), 50, InfinityWorldSystem.TotalWorldWidth - 50),
                     DungeonTileY = Math.Clamp(st.GetInt("DungeonTileY"), 50, InfinityWorldSystem.WindowHeight - 50),
                     CustomName = st.GetString("CustomName") ?? string.Empty,
-                    Visuals = st.ContainsKey("Visuals") ? StripBiomeVisuals.LoadFromTag(st.GetCompound("Visuals")) : null
+                    Visuals = st.ContainsKey("Visuals") ? StripBiomeVisuals.LoadFromTag(st.GetCompound("Visuals")) : null,
+                    AppliedAltarCount = st.ContainsKey("AppliedAltarCount") ? st.GetInt("AppliedAltarCount") : WorldGen.altarCount,
+                    AppliedThoriumLodestoneSpawns = st.ContainsKey("AppliedThoriumLodestone") ? st.GetInt("AppliedThoriumLodestone") : ThoriumCompat.GetLodestoneSpawns(),
+                    AppliedThoriumValadiumSpawns = st.ContainsKey("AppliedThoriumValadium") ? st.GetInt("AppliedThoriumValadium") : ThoriumCompat.GetValadiumSpawns(),
+                    AppliedThoriumIllumite = st.ContainsKey("AppliedThoriumIllumite") ? st.GetBool("AppliedThoriumIllumite") : ThoriumCompat.IsIllumiteUnlocked()
                 };
             }
             _visualsRevision++;

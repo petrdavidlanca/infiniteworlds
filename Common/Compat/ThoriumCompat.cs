@@ -45,7 +45,10 @@ namespace infiniteworlds
         private static ushort _lodestoneTileType;
         private static ushort _valadiumTileType;
         private static ushort _illumiteTileType;
-        private static readonly List<FieldInfo> MidHardmodeOreUnlockFields = new();
+        private static FieldInfo _lodestoneSpawnsField;
+        private static FieldInfo _valadiumSpawnsField;
+        private static FieldInfo _downedAllMechsField;
+        private static MethodInfo _generateIllumiteChunksMethod;
         private static readonly List<TrackedCoordField> WorldCoordFields = new();
         private static readonly Dictionary<string, Dictionary<int, StripCoordRecord>> StripCoordsByField = new();
         private static readonly Dictionary<Type, FieldInfo[]> EntityVectorFieldsCache = new();
@@ -87,7 +90,10 @@ namespace infiniteworlds
             _lodestoneTileType = 0;
             _valadiumTileType = 0;
             _illumiteTileType = 0;
-            MidHardmodeOreUnlockFields.Clear();
+            _lodestoneSpawnsField = null;
+            _valadiumSpawnsField = null;
+            _downedAllMechsField = null;
+            _generateIllumiteChunksMethod = null;
             WorldCoordFields.Clear();
             StripCoordsByField.Clear();
             EntityVectorFieldsCache.Clear();
@@ -108,6 +114,7 @@ namespace infiniteworlds
             try
             {
                 DiscoverHardmodeOres(mod);
+                DiscoverProgressionMembers(mod);
                 DiscoverWorldSystems(mod);
             }
             catch (Exception ex)
@@ -118,9 +125,31 @@ namespace infiniteworlds
 
         private static void DiscoverHardmodeOres(Mod mod)
         {
-            _lodestoneTileType = FindOreTileType(mod, "Lodestone", "LodestoneChunk", "LodestoneOre");
+            _lodestoneTileType = FindOreTileType(mod, "Lodestone", "LodeStone", "LodestoneChunk", "LodestoneOre");
             _valadiumTileType = FindOreTileType(mod, "Valadium", "ValadiumChunk", "ValadiumOre");
             _illumiteTileType = FindOreTileType(mod, "Illumite", "IllumiteChunk", "IllumiteOre");
+        }
+
+        private static void DiscoverProgressionMembers(Mod mod)
+        {
+            const BindingFlags staticFlags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
+            Assembly asm = mod.Code;
+            if (asm == null)
+                return;
+
+            Type thoriumWorld = asm.GetType("ThoriumMod.ThoriumWorld");
+            if (thoriumWorld != null)
+            {
+                _lodestoneSpawnsField = thoriumWorld.GetField("lodestoneSpawns", staticFlags);
+                _valadiumSpawnsField = thoriumWorld.GetField("valadiumSpawns", staticFlags);
+                _downedAllMechsField = thoriumWorld.GetField("downedAllMechs", staticFlags);
+            }
+
+            Type thoriumGlobalNpc = asm.GetType("ThoriumMod.NPCs.ThoriumGlobalNPC");
+            if (thoriumGlobalNpc != null)
+            {
+                _generateIllumiteChunksMethod = thoriumGlobalNpc.GetMethod("GenerateIllumiteChunks", staticFlags, Type.EmptyTypes);
+            }
         }
 
         private static ushort FindOreTileType(Mod mod, string keyword, params string[] preferredNames)
@@ -178,16 +207,7 @@ namespace infiniteworlds
                     Type ft = fi.FieldType;
 
                     if (ft == typeof(bool))
-                    {
-                        if (name.IndexOf("Beholder", StringComparison.OrdinalIgnoreCase) >= 0
-                            || name.IndexOf("Coznix", StringComparison.OrdinalIgnoreCase) >= 0
-                            || name.IndexOf("Lodestone", StringComparison.OrdinalIgnoreCase) >= 0
-                            || name.IndexOf("Valadium", StringComparison.OrdinalIgnoreCase) >= 0)
-                        {
-                            MidHardmodeOreUnlockFields.Add(fi);
-                        }
                         continue;
-                    }
 
                     if (name.EndsWith("Default", StringComparison.OrdinalIgnoreCase))
                         continue;
@@ -217,65 +237,78 @@ namespace infiniteworlds
         }
 
         /// <summary>
-        /// Checks whether the live world has unlocked Thorium's mid-Hardmode ores (Lodestone &amp; Valadium),
-        /// which normally generate upon defeating Coznix, The Fallen Beholder.
-        /// Call BEFORE WorldGen.GenerateWorld during live strip generation so PreWorldGen cannot mask the flag.
+        /// Reads ThoriumMod.ThoriumWorld.lodestoneSpawns (incremented when Coznix, The Fallen Beholder is defeated).
         /// </summary>
-        public static bool HasUnlockedHardmodeMidOres()
+        public static int GetLodestoneSpawns()
         {
-            if (!Main.hardMode || !IsLoaded)
+            if (!IsLoaded || _lodestoneSpawnsField == null)
+                return 0;
+
+            try
+            {
+                return _lodestoneSpawnsField.GetValue(null) is int v && v > 0 ? v : 0;
+            }
+            catch
+            {
+                return 0;
+            }
+        }
+
+        /// <summary>
+        /// Reads ThoriumMod.ThoriumWorld.valadiumSpawns (incremented when Coznix, The Fallen Beholder is defeated).
+        /// </summary>
+        public static int GetValadiumSpawns()
+        {
+            if (!IsLoaded || _valadiumSpawnsField == null)
+                return 0;
+
+            try
+            {
+                return _valadiumSpawnsField.GetValue(null) is int v && v > 0 ? v : 0;
+            }
+            catch
+            {
+                return 0;
+            }
+        }
+
+        /// <summary>
+        /// Reads ThoriumMod.ThoriumWorld.downedAllMechs (the exact condition Thorium uses to generate Illumite Chunks).
+        /// </summary>
+        public static bool IsIllumiteUnlocked()
+        {
+            if (!IsLoaded || _downedAllMechsField == null)
                 return false;
 
             try
             {
-                for (int i = 0; i < MidHardmodeOreUnlockFields.Count; i++)
-                {
-                    if (MidHardmodeOreUnlockFields[i].GetValue(null) is bool flag && flag)
-                        return true;
-                }
+                return _downedAllMechsField.GetValue(null) is bool b && b;
             }
             catch
             {
+                return false;
             }
-
-            // Fallback if Thorium renames internal flags: post-Mech Hardmode worlds should still receive Lodestone/Valadium
-            return MidHardmodeOreUnlockFields.Count == 0 && NPC.downedMechBossAny;
         }
 
         /// <summary>
-        /// Seeds progression-aware Thorium Hardmode ores (Lodestone, Valadium, Illumite) inland in the Cavern layer
-        /// of newly generated continents, keeping Oceans / Aquatic Depths and protected structures untouched.
+        /// Generates Thorium Mod's Hardmode ores (Lodestone, Valadium, Illumite) matching Thorium's exact
+        /// FallenBeholder.OnBeholderDeath and ThoriumGlobalNPC.GenerateIllumiteChunks algorithms.
         /// </summary>
         public static void ApplyProgressionOresToGeneratedStrip(
-            Random rng,
-            int inlandMinX,
-            int inlandMaxX,
-            int rockY,
-            int underworldY,
-            double areaScale,
-            bool hasMidHardmodeOres)
+            int cropStartX,
+            int sliceCount,
+            int lodestoneSpawns,
+            int valadiumSpawns,
+            bool illumiteUnlocked)
         {
-            if (!Main.hardMode || !IsLoaded || inlandMaxX <= inlandMinX + 40)
+            if (!Main.hardMode || !IsLoaded)
                 return;
 
             try
             {
-                int minY = Math.Clamp(rockY + 15, 100, InfinityWorldSystem.WindowHeight - 150);
-                int maxY = Math.Clamp(underworldY - 25, minY + 30, InfinityWorldSystem.WindowHeight - 80);
-
-                if (hasMidHardmodeOres)
-                {
-                    if (_lodestoneTileType >= TileID.Count)
-                        SeedOreVeins(rng, _lodestoneTileType, (int)(55 * areaScale), inlandMinX, inlandMaxX, minY, maxY, 4, 7);
-
-                    if (_valadiumTileType >= TileID.Count)
-                        SeedOreVeins(rng, _valadiumTileType, (int)(55 * areaScale), inlandMinX, inlandMaxX, minY, maxY, 4, 7);
-                }
-
-                if (NPC.downedPlantBoss && _illumiteTileType >= TileID.Count)
-                {
-                    SeedOreVeins(rng, _illumiteTileType, (int)(45 * areaScale), inlandMinX, inlandMaxX, minY, maxY, 4, 7);
-                }
+                ApplyLodestoneValadiumWaves(lodestoneSpawns, valadiumSpawns, cropStartX, sliceCount);
+                if (illumiteUnlocked)
+                    ApplyIllumiteChunksExact();
             }
             catch (Exception ex)
             {
@@ -283,8 +316,81 @@ namespace infiniteworlds
             }
         }
 
-        private static void SeedOreVeins(
-            Random rng,
+        /// <summary>
+        /// Matches ThoriumMod.NPCs.BossFallenBeholder.FallenBeholder.OnBeholderDeath exactly:
+        /// (stripWidth - 200) * (WindowHeight - 150 - rockLayer) / 7500 OreRunner calls per wave.
+        /// </summary>
+        public static void ApplyLodestoneValadiumWaves(int lodestoneWaveCount, int valadiumWaveCount, int cropStartX, int sliceCount)
+        {
+            if (!IsLoaded || (lodestoneWaveCount <= 0 && valadiumWaveCount <= 0))
+                return;
+
+            int stripWidth = sliceCount * InfinityWorldSystem.SliceWidth;
+            int minX = Math.Clamp(cropStartX + 100, 10, InfinityWorldSystem.WindowWidth - 10);
+            int maxX = Math.Clamp(cropStartX + stripWidth - 100, minX + 1, InfinityWorldSystem.WindowWidth - 10);
+            int minY = Math.Clamp((int)Main.rockLayer, 50, InfinityWorldSystem.WindowHeight - 160);
+            int maxY = Math.Clamp(InfinityWorldSystem.WindowHeight - 150, minY + 1, InfinityWorldSystem.WindowHeight - 10);
+            int veinsPerWave = Math.Max(0, (int)(((stripWidth - 200) * (double)(InfinityWorldSystem.WindowHeight - 150 - Main.rockLayer)) / 7500.0));
+            if (veinsPerWave <= 0)
+                return;
+
+            int minStrength = Main.expertMode ? 4 : 3;
+            int maxStrength = Main.expertMode ? 8 : 6; // exclusive upper bound for UnifiedRandom.Next
+
+            try
+            {
+                if (_lodestoneTileType >= TileID.Count)
+                {
+                    for (int w = 0; w < lodestoneWaveCount; w++)
+                        RunThoriumOreWave(_lodestoneTileType, veinsPerWave, minX, maxX, minY, maxY, minStrength, maxStrength);
+                }
+
+                if (_valadiumTileType >= TileID.Count)
+                {
+                    for (int w = 0; w < valadiumWaveCount; w++)
+                        RunThoriumOreWave(_valadiumTileType, veinsPerWave, minX, maxX, minY, maxY, minStrength, maxStrength);
+                }
+            }
+            catch (Exception ex)
+            {
+                LogOnce($"ThoriumCompat Lodestone/Valadium wave warning: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Invokes ThoriumMod.NPCs.ThoriumGlobalNPC.GenerateIllumiteChunks() directly for 1:1 parity with Thorium.
+        /// </summary>
+        public static void ApplyIllumiteChunksExact()
+        {
+            if (!IsLoaded)
+                return;
+
+            try
+            {
+                if (_generateIllumiteChunksMethod != null)
+                {
+                    _generateIllumiteChunksMethod.Invoke(null, null);
+                    return;
+                }
+            }
+            catch (Exception ex)
+            {
+                LogOnce($"ThoriumCompat GenerateIllumiteChunks invoke warning: {ex.Message}");
+            }
+
+            // Fallback matching ThoriumGlobalNPC.GenerateIllumiteChunks() IL exactly
+            if (_illumiteTileType >= TileID.Count)
+                return;
+
+            int minX = Math.Clamp(100, 10, InfinityWorldSystem.WindowWidth - 10);
+            int maxX = Math.Clamp(InfinityWorldSystem.WindowWidth - 100, minX + 1, InfinityWorldSystem.WindowWidth - 10);
+            int minY = Math.Clamp((int)Main.rockLayer, 50, InfinityWorldSystem.WindowHeight - 160);
+            int maxY = Math.Clamp(InfinityWorldSystem.WindowHeight - 150, minY + 1, InfinityWorldSystem.WindowHeight - 10);
+            int count = Math.Max(0, (int)(((InfinityWorldSystem.WindowWidth - 200) * (double)(InfinityWorldSystem.WindowHeight - 150 - Main.rockLayer)) / 8000.0));
+            RunThoriumOreWave(_illumiteTileType, count, minX, maxX, minY, maxY, 3, 6);
+        }
+
+        private static void RunThoriumOreWave(
             ushort tileType,
             int veinCount,
             int minX,
@@ -292,20 +398,14 @@ namespace infiniteworlds
             int minY,
             int maxY,
             int minStrength,
-            int maxStrength)
+            int maxStrengthExclusive)
         {
+            var rand = WorldGen.genRand;
             for (int i = 0; i < veinCount; i++)
             {
-                int x = rng.Next(minX, maxX);
-                int y = rng.Next(minY, maxY);
-                Tile center = Main.tile[x, y];
-                if (!center.HasTile || center.TileType >= TileID.Count)
-                    continue;
-
-                if (center.TileType is TileID.Stone or TileID.Dirt or TileID.Mud or TileID.ClayBlock or TileID.IceBlock or TileID.SnowBlock)
-                {
-                    WorldGen.OreRunner(x, y, rng.Next(minStrength, maxStrength + 1), rng.Next(minStrength, maxStrength + 1), tileType);
-                }
+                int x = rand.Next(minX, maxX);
+                int y = rand.Next(minY, maxY);
+                WorldGen.OreRunner(x, y, rand.Next(minStrength, maxStrengthExclusive), rand.Next(minStrength, maxStrengthExclusive), tileType);
             }
         }
 

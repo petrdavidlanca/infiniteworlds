@@ -89,7 +89,12 @@ namespace infiniteworlds
         private static readonly Queue<int> PreGenStripQueue = new();
         private static readonly List<float> StripGenDurationsSeconds = new();
         private static readonly Queue<int> PendingHardmodeVStrips = new();
+        private static readonly Queue<int> PendingProgressionOreStrips = new();
         private static bool _hardmodeVProcessed;
+        private static int _lastSyncedAltarCount;
+        private static int _lastSyncedThoriumLodestoneSpawns;
+        private static int _lastSyncedThoriumValadiumSpawns;
+        private static bool _lastSyncedThoriumIllumite;
         private static int _preGenTotalQueued;
         private static int _preGenCompleted;
         private static int _preGenCooldownTicks;
@@ -619,7 +624,12 @@ namespace infiniteworlds
             GeneratedStrips.Clear();
             StripGenDurationsSeconds.Clear();
             PendingHardmodeVStrips.Clear();
+            PendingProgressionOreStrips.Clear();
             _hardmodeVProcessed = false;
+            _lastSyncedAltarCount = 0;
+            _lastSyncedThoriumLodestoneSpawns = 0;
+            _lastSyncedThoriumValadiumSpawns = 0;
+            _lastSyncedThoriumIllumite = false;
             BlendedSeams.Clear();
             BlendedLoopSeams.Clear();
             Clusters = CreateUnifiedClusters(21, 0);
@@ -657,9 +667,14 @@ namespace infiniteworlds
             GeneratedStrips.Clear();
             StripGenDurationsSeconds.Clear();
             PendingHardmodeVStrips.Clear();
+            PendingProgressionOreStrips.Clear();
             BlendedSeams.Clear();
             BlendedLoopSeams.Clear();
             _hardmodeVProcessed = Main.hardMode;
+            _lastSyncedAltarCount = WorldGen.altarCount;
+            _lastSyncedThoriumLodestoneSpawns = ThoriumCompat.GetLodestoneSpawns();
+            _lastSyncedThoriumValadiumSpawns = ThoriumCompat.GetValadiumSpawns();
+            _lastSyncedThoriumIllumite = ThoriumCompat.IsIllumiteUnlocked();
 
             MasterOceanLevelY = ComputeInitialMasterOceanLevelY();
 
@@ -748,7 +763,12 @@ namespace infiniteworlds
             GeneratedStrips.Clear();
             StripGenDurationsSeconds.Clear();
             PendingHardmodeVStrips.Clear();
+            PendingProgressionOreStrips.Clear();
             _hardmodeVProcessed = false;
+            _lastSyncedAltarCount = 0;
+            _lastSyncedThoriumLodestoneSpawns = 0;
+            _lastSyncedThoriumValadiumSpawns = 0;
+            _lastSyncedThoriumIllumite = false;
             BlendedSeams.Clear();
             BlendedLoopSeams.Clear();
             TownNpcRegistrySystem.Clear();
@@ -900,6 +920,12 @@ namespace infiniteworlds
             tag["HardmodeVProcessed"] = _hardmodeVProcessed;
             if (PendingHardmodeVStrips.Count > 0)
                 tag["PendingHardmodeVStrips"] = new List<int>(PendingHardmodeVStrips);
+            tag["LastSyncedAltarCount"] = _lastSyncedAltarCount;
+            tag["LastSyncedThoriumLodestone"] = _lastSyncedThoriumLodestoneSpawns;
+            tag["LastSyncedThoriumValadium"] = _lastSyncedThoriumValadiumSpawns;
+            tag["LastSyncedThoriumIllumite"] = _lastSyncedThoriumIllumite;
+            if (PendingProgressionOreStrips.Count > 0)
+                tag["PendingProgressionOreStrips"] = new List<int>(PendingProgressionOreStrips);
             tag["BlendedSeams"] = new List<int>(BlendedSeams);
             tag["SeamBlendVersion"] = CurrentSeamBlendVersion;
 
@@ -962,6 +988,20 @@ namespace infiniteworlds
                 {
                     if (s >= 0 && s <= LastStripId)
                         PendingHardmodeVStrips.Enqueue(s);
+                }
+            }
+
+            _lastSyncedAltarCount = tag.ContainsKey("LastSyncedAltarCount") ? tag.GetInt("LastSyncedAltarCount") : WorldGen.altarCount;
+            _lastSyncedThoriumLodestoneSpawns = tag.ContainsKey("LastSyncedThoriumLodestone") ? tag.GetInt("LastSyncedThoriumLodestone") : ThoriumCompat.GetLodestoneSpawns();
+            _lastSyncedThoriumValadiumSpawns = tag.ContainsKey("LastSyncedThoriumValadium") ? tag.GetInt("LastSyncedThoriumValadium") : ThoriumCompat.GetValadiumSpawns();
+            _lastSyncedThoriumIllumite = tag.ContainsKey("LastSyncedThoriumIllumite") ? tag.GetBool("LastSyncedThoriumIllumite") : ThoriumCompat.IsIllumiteUnlocked();
+            PendingProgressionOreStrips.Clear();
+            if (tag.ContainsKey("PendingProgressionOreStrips"))
+            {
+                foreach (int s in tag.GetList<int>("PendingProgressionOreStrips"))
+                {
+                    if (s >= 0 && s <= LastStripId)
+                        PendingProgressionOreStrips.Enqueue(s);
                 }
             }
 
@@ -1112,6 +1152,11 @@ namespace infiniteworlds
             IsInfinityWorld = true;
             IsSplitMode = false;
             _pendingConvertExistingWorld = false;
+            _hardmodeVProcessed = Main.hardMode;
+            _lastSyncedAltarCount = WorldGen.altarCount;
+            _lastSyncedThoriumLodestoneSpawns = ThoriumCompat.GetLodestoneSpawns();
+            _lastSyncedThoriumValadiumSpawns = ThoriumCompat.GetValadiumSpawns();
+            _lastSyncedThoriumIllumite = ThoriumCompat.IsIllumiteUnlocked();
             MasterSeed = Main.ActiveWorldFileData?.Seed ?? WorldGen._genRandSeed;
             _cachedSliceDirectory = GetSliceDirectory();
             Directory.CreateDirectory(_cachedSliceDirectory);
@@ -1262,6 +1307,19 @@ namespace infiniteworlds
             if (PendingHardmodeVStrips.Count > 0 && !WorldGen.gen)
             {
                 ProcessNextPendingHardmodeVStrip();
+                return;
+            }
+
+            // Detect newly smashed altars or Thorium ore unlocks (Coznix / all Mechs) and propagate to discovered worlds
+            if (Main.hardMode && !WorldGen.gen)
+            {
+                CheckAndQueueProgressionOreMilestones();
+            }
+
+            // Apply pending vanilla/modded ore waves incrementally (1 already-generated world per tick)
+            if (PendingProgressionOreStrips.Count > 0 && !WorldGen.gen)
+            {
+                ProcessNextPendingProgressionOreStrip();
                 return;
             }
 
