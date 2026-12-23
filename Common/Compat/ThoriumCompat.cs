@@ -189,9 +189,13 @@ namespace infiniteworlds
                         continue;
                     }
 
+                    if (name.EndsWith("Default", StringComparison.OrdinalIgnoreCase))
+                        continue;
+
                     bool looksLikeTrackedStructure =
                         name.IndexOf("BloodChamber", StringComparison.OrdinalIgnoreCase) >= 0
                         || name.IndexOf("BloodAltar", StringComparison.OrdinalIgnoreCase) >= 0
+                        || name.IndexOf("AltarPosition", StringComparison.OrdinalIgnoreCase) >= 0
                         || name.IndexOf("Viscount", StringComparison.OrdinalIgnoreCase) >= 0
                         || name.IndexOf("Depths", StringComparison.OrdinalIgnoreCase) >= 0
                         || name.IndexOf("Aquatic", StringComparison.OrdinalIgnoreCase) >= 0;
@@ -385,36 +389,43 @@ namespace infiniteworlds
                 {
                     TrackedCoordField entry = WorldCoordFields[i];
 
+                    bool isAltarPosition = entry.Field.FieldType == typeof(Vector2)
+                        && entry.Key.EndsWith(".AltarPosition", StringComparison.OrdinalIgnoreCase);
+
                     // Prefer per-strip recorded coordinates for the closest currently-loaded continent
                     if (StripCoordsByField.TryGetValue(entry.Key, out var byStrip) && byStrip.Count > 0)
                     {
-                        bool found = false;
-                        int bestDist = int.MaxValue;
-                        int bestLocalX = 0;
-                        StripCoordRecord bestRec = default;
-
-                        foreach (var kvp in byStrip)
-                        {
-                            StripCoordRecord rec = kvp.Value;
-                            WorldCluster c = InfinityWorldSystem.GetClusterForGlobalX(rec.GlobalTileX, margin: 10);
-                            if (c == null)
-                                continue;
-
-                            int dist = Math.Abs(rec.GlobalTileX - focusGlobalX);
-                            if (dist < bestDist)
-                            {
-                                bestDist = dist;
-                                bestLocalX = c.GlobalToLocalX(rec.GlobalTileX);
-                                bestRec = rec;
-                                found = true;
-                            }
-                        }
-
-                        if (found && bestLocalX >= 5 && bestLocalX < InfinityWorldSystem.WindowWidth - 5)
+                        if (TryFindClosestLoadedStripCoord(byStrip, focusGlobalX, out int bestLocalX, out StripCoordRecord bestRec)
+                            && bestLocalX >= 5 && bestLocalX < InfinityWorldSystem.WindowWidth - 5)
                         {
                             object rawVal = entry.Field.GetValue(null);
                             if (ModCompatUtils.TryWriteStaticWorldCoordFull(entry.Field, entry.IsPixelScale, rawVal, bestLocalX, bestRec.TileY, bestRec.ExtraW, bestRec.ExtraH))
                                 entry.LastLocalTileX = bestLocalX;
+                            continue;
+                        }
+
+                        if (isAltarPosition)
+                        {
+                            if (TryDeriveAltarFromBloodChamber(focusGlobalX, out int derivedLocalX, out int derivedY))
+                            {
+                                entry.Field.SetValue(null, new Vector2(derivedLocalX * 16f, derivedY * 16f));
+                                entry.LastLocalTileX = derivedLocalX;
+                            }
+                            else
+                            {
+                                entry.Field.SetValue(null, new Vector2(-1f, -1f));
+                                entry.LastLocalTileX = -1;
+                            }
+                            continue;
+                        }
+                    }
+                    else if (isAltarPosition)
+                    {
+                        // Fallback for pre-fix worlds that saved BloodChamberBounds per strip without AltarPosition
+                        if (TryDeriveAltarFromBloodChamber(focusGlobalX, out int derivedLocalX, out int derivedY))
+                        {
+                            entry.Field.SetValue(null, new Vector2(derivedLocalX * 16f, derivedY * 16f));
+                            entry.LastLocalTileX = derivedLocalX;
                             continue;
                         }
                     }
@@ -453,6 +464,58 @@ namespace infiniteworlds
             {
                 LogOnce($"ThoriumCompat world coordinate sync warning: {ex.Message}");
             }
+        }
+
+        private static bool TryFindClosestLoadedStripCoord(
+            Dictionary<int, StripCoordRecord> byStrip,
+            int focusGlobalX,
+            out int bestLocalX,
+            out StripCoordRecord bestRec)
+        {
+            bool found = false;
+            int bestDist = int.MaxValue;
+            bestLocalX = 0;
+            bestRec = default;
+
+            foreach (var kvp in byStrip)
+            {
+                StripCoordRecord rec = kvp.Value;
+                WorldCluster c = InfinityWorldSystem.GetClusterForGlobalX(rec.GlobalTileX, margin: 10);
+                if (c == null)
+                    continue;
+
+                int dist = Math.Abs(rec.GlobalTileX - focusGlobalX);
+                if (dist < bestDist)
+                {
+                    bestDist = dist;
+                    bestLocalX = c.GlobalToLocalX(rec.GlobalTileX);
+                    bestRec = rec;
+                    found = true;
+                }
+            }
+
+            return found;
+        }
+
+        private static bool TryDeriveAltarFromBloodChamber(int focusGlobalX, out int altarLocalX, out int altarY)
+        {
+            altarLocalX = -1;
+            altarY = -1;
+
+            if (!StripCoordsByField.TryGetValue("WorldGenerationSystem.BloodChamberBounds", out var chamberByStrip) || chamberByStrip.Count == 0)
+                return false;
+
+            if (!TryFindClosestLoadedStripCoord(chamberByStrip, focusGlobalX, out int chamberLocalX, out StripCoordRecord rec))
+                return false;
+
+            int candidateX = chamberLocalX + rec.ExtraW / 2;
+            int candidateY = rec.TileY + rec.ExtraH - 4;
+            if (candidateX < 5 || candidateX >= InfinityWorldSystem.WindowWidth - 5 || candidateY < 5 || candidateY >= InfinityWorldSystem.WindowHeight - 5)
+                return false;
+
+            altarLocalX = candidateX;
+            altarY = candidateY;
+            return true;
         }
 
         public static void SaveToTag(TagCompound tag)
