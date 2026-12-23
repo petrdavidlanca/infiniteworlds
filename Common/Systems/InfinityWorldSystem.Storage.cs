@@ -725,16 +725,23 @@ namespace infiniteworlds
                         Y = te.Position.Y
                     };
 
-                    try
+                    if (!entry.IsModded)
                     {
-                        using var ms = new MemoryStream();
-                        using (var bw = new BinaryWriter(ms))
+                        try
                         {
-                            te.WriteExtraData(bw, networkSend: false);
+                            using var ms = new MemoryStream();
+                            using (var bw = new BinaryWriter(ms))
+                            {
+                                te.WriteExtraData(bw, networkSend: false);
+                            }
+                            entry.ExtraBytes = ms.ToArray();
                         }
-                        entry.ExtraBytes = ms.ToArray();
+                        catch
+                        {
+                            entry.ExtraBytes = Array.Empty<byte>();
+                        }
                     }
-                    catch
+                    else
                     {
                         entry.ExtraBytes = Array.Empty<byte>();
                     }

@@ -105,6 +105,7 @@ namespace infiniteworlds
         private static bool _isGeneratingStrip;
         private static bool _isShifting;
         private static bool _needsInitialFrame;
+        private static bool _pendingConvertExistingWorld;
         private static bool _mapDirty;
         private static int _registryScanCooldown;
 
@@ -610,6 +611,7 @@ namespace infiniteworlds
             ReleaseWorldGenScratchBuffers();
             IsInfinityWorld = false;
             IsSplitMode = false;
+            _pendingConvertExistingWorld = false;
             _cachedSliceDirectory = null;
             _hudLastDisplayX = int.MinValue;
             _hudLastCulture = null;
@@ -629,10 +631,9 @@ namespace infiniteworlds
             if (IsInfinityWorld || _isGeneratingStrip || SubworldLibraryCompat.IsSubworldActive || Main.netMode == NetmodeID.MultiplayerClient)
                 return;
 
-            if (!IsSupportedWorldSize(Main.maxTilesX, Main.maxTilesY))
-                return;
-
-            ConvertExistingWorldToInfinity();
+            // Defer pre-existing world conversion until tick 1 of PostUpdateWorld(), after WorldIO.Load()
+            // has restored .twld modded tiles and called LoadWorldData() on every loaded mod.
+            _pendingConvertExistingWorld = true;
         }
 
         private void ConvertExistingWorldToInfinity()
@@ -735,6 +736,7 @@ namespace infiniteworlds
             LoopStartSlice = 0;
             LoopSliceCount = 0;
             _needsInitialFrame = false;
+            _pendingConvertExistingWorld = false;
             _mapDirty = false;
             _registryScanCooldown = 0;
             _singleClusterCollapseTicks = 0;
@@ -928,6 +930,7 @@ namespace infiniteworlds
 
             _cachedSliceDirectory = GetSliceDirectory();
             _needsInitialFrame = true;
+            _pendingConvertExistingWorld = false;
             IsSplitMode = false;
 
             int rawLoadedOrigin = tag.GetInt("GlobalOriginSlice");
@@ -1108,6 +1111,7 @@ namespace infiniteworlds
             ConfigureWorldDimensions(Main.maxTilesX, Main.maxTilesY);
             IsInfinityWorld = true;
             IsSplitMode = false;
+            _pendingConvertExistingWorld = false;
             MasterSeed = Main.ActiveWorldFileData?.Seed ?? WorldGen._genRandSeed;
             _cachedSliceDirectory = GetSliceDirectory();
             Directory.CreateDirectory(_cachedSliceDirectory);
@@ -1173,6 +1177,19 @@ namespace infiniteworlds
 
         public override void PostUpdateWorld()
         {
+            if (_pendingConvertExistingWorld)
+            {
+                _pendingConvertExistingWorld = false;
+                if (!IsInfinityWorld
+                    && !_isGeneratingStrip
+                    && !SubworldLibraryCompat.IsSubworldActive
+                    && Main.netMode != NetmodeID.MultiplayerClient
+                    && IsSupportedWorldSize(Main.maxTilesX, Main.maxTilesY))
+                {
+                    ConvertExistingWorldToInfinity();
+                }
+            }
+
             if (!IsInfinityWorld || _isGeneratingStrip || _isShifting || SubworldLibraryCompat.IsSubworldActive)
                 return;
 

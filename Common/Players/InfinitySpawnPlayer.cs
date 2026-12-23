@@ -241,7 +241,11 @@ namespace infiniteworlds
             {
                 Player p = Main.player[i];
                 if (p != null && p.active)
+                {
+                    if (!Main.dedServ && p.whoAmI == Main.myPlayer)
+                        p.GetModPlayer<InfinitySpawnPlayer>().EnsureCurrentWorldBedLoaded();
                     SyncLocalBedForWindow(p);
+                }
             }
         }
 
