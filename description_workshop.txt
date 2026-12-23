@@ -13,7 +13,7 @@ Expands any Terraria world into an Infinite World.
 [*][b]Town NPCs & Dungeons[/b] - Persistent Town NPC homes without duplicates and working Dungeons on every continent.
 [*][b]Beds & Travel Items[/b] - Full support for distant Beds, Magic Conch, Demon Conch, Shellphone, and Potion of Return.
 [*][b]Full World Saving[/b] - Saves your explored map, per-world biome backgrounds & Dryad Globe styles, Chests, Signs, Mannequins, Racks, Item Frames, and modded storage.
-[*][b]Progression-Aware Worlds[/b] - New Hardmode and post-boss continents generate Hallow & Evil biomes, Hardmode ores, Chlorophyte, and Life Fruit.
+[*][b]Progression-Aware Worlds[/b] - Discovered and newly generated worlds receive Hardmode Hallow & Evil biomes, Hardmode ores, Chlorophyte, Life Fruit, and modded progression ores.
 [*][b]Config & Variety[/b] - Mid-game [b]Generate New Worlds[/b] and [b]Loop World Edges[/b] toggles, alternating Evil biomes and ore tiers, all 8 special seeds (0-100% chance), boss-fight generation pause, and idle server pre-generation.
 [*][b]Commands & Languages[/b] - [b]/towns[/b], [b]/regroup[/b], [b]/namepylon[/b], [b]/nameworld[/b], [b]/infinity[/b], [b]/tp[/b], [b]/gen[/b] in 9 languages (EN, DE, ES, FR, IT, PL, PT-BR, RU, ZH-Hans).
 [/list]

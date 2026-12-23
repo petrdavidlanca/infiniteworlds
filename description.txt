@@ -11,7 +11,7 @@ Features:
 - Town NPCs & Dungeons - Persistent Town NPC homes without duplicates and working Dungeons on every continent.
 - Beds & Travel Items - Full support for distant Beds, Magic Conch, Demon Conch, Shellphone, and Potion of Return.
 - Full World Saving - Saves your explored map, per-world biome backgrounds & Dryad Globe styles, Chests, Signs, Mannequins, Racks, Item Frames, and modded storage.
-- Progression-Aware Worlds - New Hardmode and post-boss continents generate Hallow & Evil biomes, Hardmode ores, Chlorophyte, and Life Fruit.
+- Progression-Aware Worlds - Discovered and newly generated worlds receive Hardmode Hallow & Evil biomes, Hardmode ores, Chlorophyte, Life Fruit, and modded progression ores.
 - Config & Variety - Mid-game Generate New Worlds and Loop World Edges toggles, alternating Evil biomes and ore tiers, all 8 special seeds (0-100% chance), boss-fight generation pause, and idle server pre-generation.
 - Commands & Languages - /towns, /regroup, /namepylon, /nameworld, /infinity, /tp, /gen in 9 languages (EN, DE, ES, FR, IT, PL, PT-BR, RU, ZH-Hans).
 
