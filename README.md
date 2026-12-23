@@ -27,9 +27,8 @@ Expands any Terraria world into an Infinite World.
 
 ## Mod Compatibility
 
-- **Dedicated Support** - Magic Storage, Subworld Library, Thorium Mod, Fargo's Mutant Mod, Fargo's Souls Mod, and The Stars Above.
-- **Compatible** - Most QoL, UI, visual, and content mods (such as Recipe Browser, Boss Checklist, Boss Cursor, Ore Excavator, AlchemistNPC Lite, Begone, Evil!, HERO's Mod, Cheat Sheet, and Secrets of the Shadows).
-- **Partial / Limited** - Calamity Mod / Infernum (spawn continent works, but some world-edge biomes and Calamity-specific progression on extra continents are limited) and Remnants (worldgen overhaul conflicts with continent borders).
+- **Dedicated Support** - Magic Storage, Subworld Library, Fargo's Mutant Mod, Fargo's Souls Mod.
+- **Compatible** - Most QoL, UI, visual, and content mods (such as Recipe Browser, Boss Checklist, Boss Cursor, Ore Excavator, AlchemistNPC Lite, Begone, Evil!, HERO's Mod, Cheat Sheet).
 
 ## Commands
 
