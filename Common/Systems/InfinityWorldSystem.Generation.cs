@@ -1174,33 +1174,12 @@ namespace infiniteworlds
                 WorldGen.OreRunner(x, y, rng.Next(4, 7), rng.Next(4, 7), tier3);
             }
 
-            // 3. Post-Mech / Post-Plantera Underground Jungle Chlorophyte & Life Fruit
+            // 3. Hardmode / Post-Mech / Post-Plantera Underground Jungle Chlorophyte & Life Fruit
+            int chloroBaseAttempts = NPC.downedPlantBoss ? 220 : (NPC.downedMechBossAny ? 140 : 85);
+            SeedJungleChlorophyteInBuffer(rng, stripMinX, stripMaxX, rockY, underworldY, areaScale, chloroBaseAttempts);
+
             if (NPC.downedMechBossAny || NPC.downedPlantBoss)
             {
-                int chloroAttempts = (int)((NPC.downedPlantBoss ? 220 : 120) * areaScale);
-                for (int i = 0; i < chloroAttempts; i++)
-                {
-                    int cx = rng.Next(stripMinX + 20, stripMaxX - 20);
-                    int cy = rng.Next(rockY, underworldY - 30);
-                    Tile center = Main.tile[cx, cy];
-                    if (!center.HasTile || center.TileType != TileID.Mud)
-                        continue;
-
-                    int radius = rng.Next(2, 4);
-                    for (int dx = -radius; dx <= radius; dx++)
-                    {
-                        for (int dy = -radius; dy <= radius; dy++)
-                        {
-                            if (dx * dx + dy * dy > radius * radius + 1)
-                                continue;
-
-                            Tile t = Main.tile[cx + dx, cy + dy];
-                            if (t.HasTile && t.TileType == TileID.Mud)
-                                t.TileType = TileID.Chlorophyte;
-                        }
-                    }
-                }
-
                 int lifeFruitTarget = (int)((NPC.downedPlantBoss ? 26 : 12) * areaScale);
                 int placedFruit = 0;
                 for (int attempt = 0; attempt < lifeFruitTarget * 45 && placedFruit < lifeFruitTarget; attempt++)
@@ -1239,6 +1218,43 @@ namespace infiniteworlds
                 hasThoriumMidHardmodeOres);
         }
 
+        private static void SeedJungleChlorophyteInBuffer(
+            Random rng,
+            int stripMinX,
+            int stripMaxX,
+            int rockY,
+            int underworldY,
+            double areaScale,
+            int baseAttempts)
+        {
+            if (stripMaxX <= stripMinX + 40 || underworldY <= rockY + 35)
+                return;
+
+            int chloroAttempts = (int)(baseAttempts * areaScale);
+            for (int i = 0; i < chloroAttempts; i++)
+            {
+                int cx = rng.Next(stripMinX + 20, stripMaxX - 20);
+                int cy = rng.Next(rockY, underworldY - 30);
+                Tile center = Main.tile[cx, cy];
+                if (!center.HasTile || center.TileType != TileID.Mud)
+                    continue;
+
+                int radius = rng.Next(2, 4);
+                for (int dx = -radius; dx <= radius; dx++)
+                {
+                    for (int dy = -radius; dy <= radius; dy++)
+                    {
+                        if (dx * dx + dy * dy > radius * radius + 1)
+                            continue;
+
+                        Tile t = Main.tile[cx + dx, cy + dy];
+                        if (t.HasTile && t.TileType == TileID.Mud)
+                            t.TileType = TileID.Chlorophyte;
+                    }
+                }
+            }
+        }
+
         private static void ApplyHardmodeVToBuffer(int stripSeed, int cropStartX, int sliceCount, bool stripIsCrimson)
         {
             int stripMinX = Math.Clamp(cropStartX + 40, 20, WindowWidth - 20);
@@ -1272,11 +1288,27 @@ namespace infiniteworlds
         {
             _hardmodeVProcessed = true;
 
-            // Vanilla StartHardmode() paints its V centered around Main.maxTilesX / 2; skip that strip to avoid a double V.
+            // Vanilla StartHardmode() paints its V centered around Main.maxTilesX / 2; skip that strip to avoid a double V,
+            // but still seed initial Hardmode Chlorophyte across the active window's Underground Jungle.
             WorldCluster centerCluster = GetClusterForLocalX(WindowWidth / 2);
             int vanillaVStripId = centerCluster != null && centerCluster.Active
                 ? GetStripId(centerCluster.LocalToGlobalX(WindowWidth / 2) / SliceWidth)
                 : -1;
+
+            if (centerCluster != null && centerCluster.Active)
+            {
+                int surfaceY = Math.Clamp((int)Main.worldSurface, 180, WindowHeight - 300);
+                int rockY = Math.Clamp((int)Main.rockLayer, surfaceY + 80, WindowHeight - 250);
+                int underworldY = Math.Clamp(Main.UnderworldLayer, rockY + 120, WindowHeight - 120);
+                int minX = Math.Clamp(centerCluster.LocalStartX + 40, 20, WindowWidth - 20);
+                int maxX = Math.Clamp(centerCluster.LocalEndX - 40, minX + 100, WindowWidth - 20);
+                double areaScale = ((maxX - minX) * (double)WindowHeight) / (4200.0 * 1200.0);
+                var rng = new Random(unchecked(MasterSeed ^ vanillaVStripId * 7919 ^ 0x3B9ACA07));
+                SeedJungleChlorophyteInBuffer(rng, minX, maxX, rockY, underworldY, areaScale, baseAttempts: 85);
+                _mapDirty = true;
+                if (Main.netMode == NetmodeID.Server)
+                    InvalidateServerClientSectionsForRange(centerCluster.LocalStartSlice, centerCluster.SliceCount);
+            }
 
             HashSet<int> allStrips = CollectAllGeneratedStripIds();
             var alreadyQueued = new HashSet<int>(PendingHardmodeVStrips);
@@ -1377,6 +1409,15 @@ namespace infiniteworlds
                     CopySliceTilesToBuffer(slices[i], i * SliceWidth);
 
                 ApplyHardmodeVToBuffer(stripSeed, cropStartX: 0, sliceCount, stripIsCrimson);
+
+                int surfaceY = Math.Clamp((int)Main.worldSurface, 180, WindowHeight - 300);
+                int rockY = Math.Clamp((int)Main.rockLayer, surfaceY + 80, WindowHeight - 250);
+                int underworldY = Math.Clamp(Main.UnderworldLayer, rockY + 120, WindowHeight - 120);
+                int stripMinX = Math.Clamp(40, 20, WindowWidth - 20);
+                int stripMaxX = Math.Clamp(sliceCount * SliceWidth - 40, stripMinX + 100, WindowWidth - 20);
+                double areaScale = ((stripMaxX - stripMinX) * (double)WindowHeight) / (4200.0 * 1200.0);
+                var chloroRng = new Random(unchecked(stripSeed ^ 0x3B9ACA07));
+                SeedJungleChlorophyteInBuffer(chloroRng, stripMinX, stripMaxX, rockY, underworldY, areaScale, baseAttempts: 85);
 
                 for (int i = 0; i < sliceCount; i++)
                     CopyBufferTilesIntoSlice(i * SliceWidth, slices[i]);
