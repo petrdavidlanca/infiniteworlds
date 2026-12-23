@@ -88,6 +88,8 @@ namespace infiniteworlds
         // Incremental /gen queue state
         private static readonly Queue<int> PreGenStripQueue = new();
         private static readonly List<float> StripGenDurationsSeconds = new();
+        private static readonly Queue<int> PendingHardmodeVStrips = new();
+        private static bool _hardmodeVProcessed;
         private static int _preGenTotalQueued;
         private static int _preGenCompleted;
         private static int _preGenCooldownTicks;
@@ -614,6 +616,8 @@ namespace infiniteworlds
             _hudCachedText = string.Empty;
             GeneratedStrips.Clear();
             StripGenDurationsSeconds.Clear();
+            PendingHardmodeVStrips.Clear();
+            _hardmodeVProcessed = false;
             BlendedSeams.Clear();
             BlendedLoopSeams.Clear();
             Clusters = CreateUnifiedClusters(21, 0);
@@ -651,8 +655,10 @@ namespace infiniteworlds
             StripMetadataSystem.Clear();
             GeneratedStrips.Clear();
             StripGenDurationsSeconds.Clear();
+            PendingHardmodeVStrips.Clear();
             BlendedSeams.Clear();
             BlendedLoopSeams.Clear();
+            _hardmodeVProcessed = Main.hardMode;
 
             MasterOceanLevelY = ComputeInitialMasterOceanLevelY();
 
@@ -739,6 +745,8 @@ namespace infiniteworlds
             Array.Clear(TetherWarnCooldown, 0, TetherWarnCooldown.Length);
             GeneratedStrips.Clear();
             StripGenDurationsSeconds.Clear();
+            PendingHardmodeVStrips.Clear();
+            _hardmodeVProcessed = false;
             BlendedSeams.Clear();
             BlendedLoopSeams.Clear();
             TownNpcRegistrySystem.Clear();
@@ -887,6 +895,9 @@ namespace infiniteworlds
             tag["MasterOceanLevelY"] = MasterOceanLevelY;
             tag["GeneratedStrips"] = new List<int>(GeneratedStrips);
             tag["StripGenDurationsSeconds"] = new List<float>(StripGenDurationsSeconds);
+            tag["HardmodeVProcessed"] = _hardmodeVProcessed;
+            if (PendingHardmodeVStrips.Count > 0)
+                tag["PendingHardmodeVStrips"] = new List<int>(PendingHardmodeVStrips);
             tag["BlendedSeams"] = new List<int>(BlendedSeams);
             tag["SeamBlendVersion"] = CurrentSeamBlendVersion;
 
@@ -935,6 +946,19 @@ namespace infiniteworlds
                 {
                     if (float.IsFinite(sec) && sec > 0.01f)
                         StripGenDurationsSeconds.Add(sec);
+                }
+            }
+
+            _hardmodeVProcessed = tag.ContainsKey("HardmodeVProcessed")
+                ? tag.GetBool("HardmodeVProcessed")
+                : Main.hardMode;
+            PendingHardmodeVStrips.Clear();
+            if (tag.ContainsKey("PendingHardmodeVStrips"))
+            {
+                foreach (int s in tag.GetList<int>("PendingHardmodeVStrips"))
+                {
+                    if (s >= 0 && s <= LastStripId)
+                        PendingHardmodeVStrips.Enqueue(s);
                 }
             }
 
@@ -1209,6 +1233,19 @@ namespace infiniteworlds
 
                 if (GlobalPylonSystem.CaptureActivePylonsIntoRegistry() && Main.netMode == NetmodeID.Server)
                     GlobalPylonSystem.BroadcastRegistry();
+            }
+
+            // Detect first Wall of Flesh defeat (Hardmode transition) once vanilla's StartHardmode finishes
+            if (Main.hardMode && !WorldGen.gen && !_hardmodeVProcessed)
+            {
+                QueueHardmodeVForExistingStrips();
+            }
+
+            // Apply Hardmode V incrementally (1 already-generated world per tick) without freezing
+            if (PendingHardmodeVStrips.Count > 0 && !WorldGen.gen)
+            {
+                ProcessNextPendingHardmodeVStrip();
+                return;
             }
 
             // Run deferred on-the-go strip generation after the pre-freeze chat message has rendered

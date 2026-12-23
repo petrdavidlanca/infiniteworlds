@@ -1135,24 +1135,10 @@ namespace infiniteworlds
             int underworldY = Math.Clamp(Main.UnderworldLayer, rockY + 120, WindowHeight - 120);
 
             // 1. Classic Hardmode "V" (one diagonal Hallow arm + one diagonal World Evil arm from Underworld to Surface),
-            // kept inland away from the Oceans. WorldGen.Convert enforces |dx|+|dy| < 6, so size: 2 covers a complete
-            // gap-free 5x5 square (max |dx|+|dy| = 4 < 6) and stepping by 5 tiles the stripe with zero unconverted dots.
+            // kept inland away from the Oceans.
             int inlandMinX = Math.Min(stripMaxX - 100, stripMinX + 420);
             int inlandMaxX = Math.Max(inlandMinX + 100, stripMaxX - 420);
-            int centerXBase = (stripMinX + stripMaxX) / 2;
-            int apexJitter = Math.Max(40, stripWidth / 12);
-            int vApexX = Math.Clamp(centerXBase + rng.Next(-apexJitter, apexJitter + 1), inlandMinX + 200, Math.Max(inlandMinX + 200, inlandMaxX - 200));
-
-            int stripeHalfWidth = Math.Clamp(stripWidth / 24, 45, 110);
-            const double armSlope = 0.55;
-            int evilConversionId = WorldGen.crimson ? BiomeConversionID.Crimson : BiomeConversionID.Corruption;
-            bool hallowOnRight = rng.Next(2) == 0;
-
-            int leftConversion = hallowOnRight ? evilConversionId : BiomeConversionID.Hallow;
-            int rightConversion = hallowOnRight ? BiomeConversionID.Hallow : evilConversionId;
-
-            ApplyHardmodeVArm(vApexX, underworldY, surfaceY, -armSlope, stripeHalfWidth, inlandMinX, inlandMaxX, leftConversion, stripSeed);
-            ApplyHardmodeVArm(vApexX, underworldY, surfaceY, +armSlope, stripeHalfWidth, inlandMinX, inlandMaxX, rightConversion, unchecked(stripSeed ^ 0x2F6E2B1));
+            ApplyHardmodeVToBuffer(stripSeed, cropStartX, sliceCount, WorldGen.crimson);
 
             // 2. Hardmode Ores (scaled by altar count and full Small-world reference area)
             ushort tier1 = savedCobalt > 0 ? (ushort)savedCobalt : TileID.Cobalt;
@@ -1251,6 +1237,191 @@ namespace infiniteworlds
                 underworldY,
                 areaScale,
                 hasThoriumMidHardmodeOres);
+        }
+
+        private static void ApplyHardmodeVToBuffer(int stripSeed, int cropStartX, int sliceCount, bool stripIsCrimson)
+        {
+            int stripMinX = Math.Clamp(cropStartX + 40, 20, WindowWidth - 20);
+            int stripMaxX = Math.Clamp(cropStartX + sliceCount * SliceWidth - 40, stripMinX + 100, WindowWidth - 20);
+            int stripWidth = stripMaxX - stripMinX;
+            var rng = new Random(unchecked(stripSeed ^ 0x5A3C91E7));
+
+            int surfaceY = Math.Clamp((int)Main.worldSurface, 180, WindowHeight - 300);
+            int rockY = Math.Clamp((int)Main.rockLayer, surfaceY + 80, WindowHeight - 250);
+            int underworldY = Math.Clamp(Main.UnderworldLayer, rockY + 120, WindowHeight - 120);
+
+            int inlandMinX = Math.Min(stripMaxX - 100, stripMinX + 420);
+            int inlandMaxX = Math.Max(inlandMinX + 100, stripMaxX - 420);
+            int centerXBase = (stripMinX + stripMaxX) / 2;
+            int apexJitter = Math.Max(40, stripWidth / 12);
+            int vApexX = Math.Clamp(centerXBase + rng.Next(-apexJitter, apexJitter + 1), inlandMinX + 200, Math.Max(inlandMinX + 200, inlandMaxX - 200));
+
+            int stripeHalfWidth = Math.Clamp(stripWidth / 24, 45, 110);
+            const double armSlope = 0.55;
+            int evilConversionId = stripIsCrimson ? BiomeConversionID.Crimson : BiomeConversionID.Corruption;
+            bool hallowOnRight = rng.Next(2) == 0;
+
+            int leftConversion = hallowOnRight ? evilConversionId : BiomeConversionID.Hallow;
+            int rightConversion = hallowOnRight ? BiomeConversionID.Hallow : evilConversionId;
+
+            ApplyHardmodeVArm(vApexX, underworldY, surfaceY, -armSlope, stripeHalfWidth, inlandMinX, inlandMaxX, leftConversion, stripSeed);
+            ApplyHardmodeVArm(vApexX, underworldY, surfaceY, +armSlope, stripeHalfWidth, inlandMinX, inlandMaxX, rightConversion, unchecked(stripSeed ^ 0x2F6E2B1));
+        }
+
+        private static void QueueHardmodeVForExistingStrips()
+        {
+            _hardmodeVProcessed = true;
+
+            // Vanilla StartHardmode() paints its V centered around Main.maxTilesX / 2; skip that strip to avoid a double V.
+            WorldCluster centerCluster = GetClusterForLocalX(WindowWidth / 2);
+            int vanillaVStripId = centerCluster != null && centerCluster.Active
+                ? GetStripId(centerCluster.LocalToGlobalX(WindowWidth / 2) / SliceWidth)
+                : -1;
+
+            HashSet<int> allStrips = CollectAllGeneratedStripIds();
+            var alreadyQueued = new HashSet<int>(PendingHardmodeVStrips);
+            int added = 0;
+
+            foreach (int stripId in allStrips)
+            {
+                if (stripId == vanillaVStripId || stripId < 0 || stripId > LastStripId)
+                    continue;
+                if (!IsStripAlreadyOnDisk(stripId))
+                    continue;
+                if (alreadyQueued.Add(stripId))
+                {
+                    PendingHardmodeVStrips.Enqueue(stripId);
+                    added++;
+                }
+            }
+
+            if (added > 0)
+            {
+                FlushActiveWindowToDisk(sync: true);
+                FlushPendingDiskWrites();
+                ModContent.GetInstance<infiniteworlds>()?.Logger.Info($"[infiniteworlds] Queued Hardmode V generation for {added} existing world(s).");
+            }
+        }
+
+        private static void ProcessNextPendingHardmodeVStrip()
+        {
+            while (PendingHardmodeVStrips.Count > 0)
+            {
+                int stripId = PendingHardmodeVStrips.Dequeue();
+                if (!IsStripAlreadyOnDisk(stripId))
+                    continue;
+
+                ApplyHardmodeVToExistingStrip(stripId);
+                break;
+            }
+        }
+
+        private static void ApplyHardmodeVToExistingStrip(int stripId)
+        {
+            int stripStartSlice = stripId * StripSlices;
+            int sliceCount = Math.Min(StripSlices, TotalSlices - stripStartSlice);
+            if (sliceCount <= 0)
+                return;
+
+            // If any slice of this strip is currently loaded in an active cluster, flush its latest player edits first
+            bool anyLoadedInCluster = false;
+            for (int cIdx = 0; cIdx < Clusters.Length; cIdx++)
+            {
+                WorldCluster c = Clusters[cIdx];
+                if (!c.Active)
+                    continue;
+
+                for (int offset = 0; offset < c.SliceCount; offset++)
+                {
+                    int gs = c.GetGlobalSliceAtOffset(offset);
+                    if (gs >= stripStartSlice && gs < stripStartSlice + sliceCount)
+                    {
+                        anyLoadedInCluster = true;
+                        break;
+                    }
+                }
+                if (anyLoadedInCluster)
+                    break;
+            }
+
+            if (anyLoadedInCluster)
+            {
+                FlushActiveWindowToDisk(sync: true);
+                FlushPendingDiskWrites();
+            }
+
+            var slices = new SliceData[sliceCount];
+            for (int i = 0; i < sliceCount; i++)
+            {
+                SliceData sd = TryGetSliceDataForEdit(stripStartSlice + i);
+                if (sd == null || sd.Types.Length != SliceWidth * WindowHeight)
+                    return;
+                slices[i] = sd;
+            }
+
+            bool stripIsCrimson = StripMetadataSystem.TryGet(stripId, out StripMetadata meta)
+                ? meta.IsCrimson
+                : ((((stripId - StartStripId) & 1) == 0) ? WorldGen.crimson : !WorldGen.crimson);
+
+            int stripSeed = unchecked(MasterSeed + stripId * 7919 + 104729);
+            int savedNetMode = Main.netMode;
+            LiveTileBufferBackup liveTileBackup = null;
+
+            try
+            {
+                _isGeneratingStrip = true;
+                Main.netMode = NetmodeID.SinglePlayer;
+                liveTileBackup = CaptureOrReuseTileBackup();
+
+                for (int i = 0; i < sliceCount; i++)
+                    CopySliceTilesToBuffer(slices[i], i * SliceWidth);
+
+                ApplyHardmodeVToBuffer(stripSeed, cropStartX: 0, sliceCount, stripIsCrimson);
+
+                for (int i = 0; i < sliceCount; i++)
+                    CopyBufferTilesIntoSlice(i * SliceWidth, slices[i]);
+            }
+            finally
+            {
+                liveTileBackup?.Restore();
+                Main.netMode = savedNetMode;
+                _isGeneratingStrip = false;
+            }
+
+            for (int i = 0; i < sliceCount; i++)
+                EnqueueSliceSave(stripStartSlice + i, slices[i]);
+
+            // If any slices of this strip are currently visible in an active cluster, update them live
+            if (anyLoadedInCluster)
+            {
+                for (int cIdx = 0; cIdx < Clusters.Length; cIdx++)
+                {
+                    WorldCluster c = Clusters[cIdx];
+                    if (!c.Active)
+                        continue;
+
+                    bool clusterTouched = false;
+                    for (int offset = 0; offset < c.SliceCount; offset++)
+                    {
+                        int gs = c.GetGlobalSliceAtOffset(offset);
+                        int relIdx = gs - stripStartSlice;
+                        if (relIdx < 0 || relIdx >= sliceCount)
+                            continue;
+
+                        int localStartX = (c.LocalStartSlice + offset) * SliceWidth;
+                        CopySliceTilesToBuffer(slices[relIdx], localStartX);
+                        FrameTileColumns(Math.Max(c.LocalStartX + 2, localStartX), Math.Min(c.LocalEndX - 3, localStartX + SliceWidth - 1));
+                        clusterTouched = true;
+                    }
+
+                    if (clusterTouched)
+                    {
+                        _mapDirty = true;
+                        if (Main.netMode == NetmodeID.Server)
+                            InvalidateServerClientSectionsForRange(c.LocalStartSlice, c.SliceCount);
+                    }
+                }
+            }
         }
 
         private static void ApplyHardmodeVArm(

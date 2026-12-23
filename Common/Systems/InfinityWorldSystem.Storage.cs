@@ -842,6 +842,118 @@ namespace infiniteworlds
             }
         }
 
+        private static SliceData TryGetSliceDataForEdit(int globalSlice)
+        {
+            if (PendingWrites.TryGetValue(globalSlice, out SliceData data) || SliceCache.TryGetValue(globalSlice, out data))
+                return data;
+
+            string path = GetSlicePath(globalSlice);
+            if (!File.Exists(path))
+                return null;
+
+            try
+            {
+                data = ReadSliceFromDisk(globalSlice, path);
+                if (data != null)
+                    SliceCache[globalSlice] = data;
+                return data;
+            }
+            catch (Exception ex)
+            {
+                ModContent.GetInstance<infiniteworlds>()?.Logger.Warn($"Failed to read slice {globalSlice} for edit: {ex.Message}");
+                return null;
+            }
+        }
+
+        private static void CopySliceTilesToBuffer(SliceData data, int startX)
+        {
+            if (IsColumnMajorTilemap())
+            {
+                CopyRegionToTilemap(startX, data.Types);
+                CopyRegionToTilemap(startX, data.Walls);
+                CopyRegionToTilemap(startX, data.Liquids);
+                CopyRegionToTilemap(startX, data.States);
+                CopyRegionToTilemap(startX, data.Brightness);
+            }
+            else
+            {
+                int idx = 0;
+                for (int dx = 0; dx < SliceWidth; dx++)
+                {
+                    int x = startX + dx;
+                    for (int y = 0; y < WindowHeight; y++)
+                    {
+                        Tile tile = Main.tile[x, y];
+                        tile.Get<TileTypeData>() = data.Types[idx];
+                        tile.Get<WallTypeData>() = data.Walls[idx];
+                        tile.Get<LiquidData>() = data.Liquids[idx];
+                        tile.Get<TileWallWireStateData>() = data.States[idx];
+                        tile.Get<TileWallBrightnessInvisibilityData>() = data.Brightness[idx];
+                        idx++;
+                    }
+                }
+            }
+        }
+
+        private static void CopyBufferTilesIntoSlice(int startX, SliceData data)
+        {
+            if (IsColumnMajorTilemap())
+            {
+                CopyRegionFromTilemap(startX, data.Types);
+                CopyRegionFromTilemap(startX, data.Walls);
+                CopyRegionFromTilemap(startX, data.Liquids);
+                CopyRegionFromTilemap(startX, data.States);
+                CopyRegionFromTilemap(startX, data.Brightness);
+            }
+            else
+            {
+                int idx = 0;
+                for (int dx = 0; dx < SliceWidth; dx++)
+                {
+                    int x = startX + dx;
+                    for (int y = 0; y < WindowHeight; y++)
+                    {
+                        Tile tile = Main.tile[x, y];
+                        data.Types[idx] = tile.Get<TileTypeData>();
+                        data.Walls[idx] = tile.Get<WallTypeData>();
+                        data.Liquids[idx] = tile.Get<LiquidData>();
+                        data.States[idx] = tile.Get<TileWallWireStateData>();
+                        data.Brightness[idx] = tile.Get<TileWallBrightnessInvisibilityData>();
+                        idx++;
+                    }
+                }
+            }
+
+            data.IsFramed = true;
+            data.PalettesPopulated = false;
+        }
+
+        private static HashSet<int> CollectAllGeneratedStripIds()
+        {
+            var strips = new HashSet<int>(GeneratedStrips);
+            foreach (StripMetadata meta in StripMetadataSystem.AllStrips)
+                strips.Add(meta.StripId);
+
+            string dir = GetSliceDirectory();
+            if (!string.IsNullOrEmpty(dir) && Directory.Exists(dir))
+            {
+                try
+                {
+                    foreach (string file in Directory.EnumerateFiles(dir, "slice_*.bin"))
+                    {
+                        string name = Path.GetFileNameWithoutExtension(file);
+                        if (name.Length > 6 && int.TryParse(name.AsSpan(6), out int globalSlice) && globalSlice >= 0 && globalSlice < TotalSlices)
+                            strips.Add(GetStripId(globalSlice));
+                    }
+                }
+                catch
+                {
+                }
+            }
+
+            return strips;
+        }
+
         private static void LoadSliceIntoBuffer(int globalSlice, int localSlice, out bool wasPreFramed)
         {
             int startX = localSlice * SliceWidth;
