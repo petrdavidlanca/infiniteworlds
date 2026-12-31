@@ -1295,7 +1295,7 @@ namespace infiniteworlds
                 if (!IsInUndergroundJungleMud(cx, cy))
                     continue;
 
-                if (!WorldGen.nearbyChlorophyte(cx, cy))
+                if (!WorldGen.Chlorophyte(cx, cy))
                     continue;
 
                 int radius = rng.Next(1, 3);
@@ -1468,13 +1468,36 @@ namespace infiniteworlds
             ushort hmAdamantite = (ushort)(flipOres ? (baseAdamantite == TileID.Adamantite ? TileID.Titanium : TileID.Adamantite) : baseAdamantite);
 
             int savedNetMode = Main.netMode;
+            bool savedWorldGen = WorldGen.gen;
+            Chest[] savedChests = Main.chest;
+            Sign[] savedSigns = Main.sign;
+            Item[] savedItems = Main.item;
+            int savedNumLiquid = Liquid.numLiquid;
+            int savedNumLiquidBuffer = LiquidBuffer.numLiquidBuffer;
+            List<TileEntity> savedTileEntities = null;
             LiveTileBufferBackup liveTileBackup = null;
+            bool applied = false;
 
             try
             {
                 _isGeneratingStrip = true;
+                WorldGen.gen = true;
                 Main.netMode = NetmodeID.SinglePlayer;
                 liveTileBackup = CaptureOrReuseTileBackup();
+
+                lock (TileEntity.EntityCreationLock)
+                {
+                    savedTileEntities = new List<TileEntity>(TileEntity.ByID.Values);
+                    TileEntity.ByID.Clear();
+                    TileEntity.ByPosition.Clear();
+                }
+
+                PrepareScratchEntityArrays();
+                Main.chest = _scratchChests;
+                Main.sign = _scratchSigns;
+                Main.item = _scratchItems;
+                Liquid.numLiquid = 0;
+                LiquidBuffer.numLiquidBuffer = 0;
 
                 for (int i = 0; i < sliceCount; i++)
                     CopySliceTilesToBuffer(slices[i], i * SliceWidth);
@@ -1490,13 +1513,43 @@ namespace infiniteworlds
 
                 for (int i = 0; i < sliceCount; i++)
                     CopyBufferTilesIntoSlice(i * SliceWidth, slices[i]);
+
+                applied = true;
+            }
+            catch (Exception ex)
+            {
+                ModContent.GetInstance<infiniteworlds>()?.Logger.Warn($"Failed to apply pending progression ores to strip {stripId}: {ex.Message}");
             }
             finally
             {
                 liveTileBackup?.Restore();
+                Main.chest = savedChests;
+                Main.sign = savedSigns;
+                Main.item = savedItems;
+
+                if (savedTileEntities != null)
+                {
+                    lock (TileEntity.EntityCreationLock)
+                    {
+                        TileEntity.ByID.Clear();
+                        TileEntity.ByPosition.Clear();
+                        foreach (TileEntity te in savedTileEntities)
+                        {
+                            TileEntity.ByID[te.ID] = te;
+                            TileEntity.ByPosition[te.Position] = te;
+                        }
+                    }
+                }
+
+                Liquid.numLiquid = savedNumLiquid;
+                LiquidBuffer.numLiquidBuffer = savedNumLiquidBuffer;
+                WorldGen.gen = savedWorldGen;
                 Main.netMode = savedNetMode;
                 _isGeneratingStrip = false;
             }
+
+            if (!applied)
+                return;
 
             meta.AppliedAltarCount = Math.Max(meta.AppliedAltarCount, _lastSyncedAltarCount);
             meta.AppliedThoriumLodestoneSpawns = Math.Max(meta.AppliedThoriumLodestoneSpawns, _lastSyncedThoriumLodestoneSpawns);
@@ -1680,13 +1733,36 @@ namespace infiniteworlds
 
             int stripSeed = unchecked(MasterSeed + stripId * 7919 + 104729);
             int savedNetMode = Main.netMode;
+            bool savedWorldGen = WorldGen.gen;
+            Chest[] savedChests = Main.chest;
+            Sign[] savedSigns = Main.sign;
+            Item[] savedItems = Main.item;
+            int savedNumLiquid = Liquid.numLiquid;
+            int savedNumLiquidBuffer = LiquidBuffer.numLiquidBuffer;
+            List<TileEntity> savedTileEntities = null;
             LiveTileBufferBackup liveTileBackup = null;
+            bool applied = false;
 
             try
             {
                 _isGeneratingStrip = true;
+                WorldGen.gen = true;
                 Main.netMode = NetmodeID.SinglePlayer;
                 liveTileBackup = CaptureOrReuseTileBackup();
+
+                lock (TileEntity.EntityCreationLock)
+                {
+                    savedTileEntities = new List<TileEntity>(TileEntity.ByID.Values);
+                    TileEntity.ByID.Clear();
+                    TileEntity.ByPosition.Clear();
+                }
+
+                PrepareScratchEntityArrays();
+                Main.chest = _scratchChests;
+                Main.sign = _scratchSigns;
+                Main.item = _scratchItems;
+                Liquid.numLiquid = 0;
+                LiquidBuffer.numLiquidBuffer = 0;
 
                 for (int i = 0; i < sliceCount; i++)
                     CopySliceTilesToBuffer(slices[i], i * SliceWidth);
@@ -1704,13 +1780,43 @@ namespace infiniteworlds
 
                 for (int i = 0; i < sliceCount; i++)
                     CopyBufferTilesIntoSlice(i * SliceWidth, slices[i]);
+
+                applied = true;
+            }
+            catch (Exception ex)
+            {
+                ModContent.GetInstance<infiniteworlds>()?.Logger.Warn($"Failed to apply Hardmode V to strip {stripId}: {ex.Message}");
             }
             finally
             {
                 liveTileBackup?.Restore();
+                Main.chest = savedChests;
+                Main.sign = savedSigns;
+                Main.item = savedItems;
+
+                if (savedTileEntities != null)
+                {
+                    lock (TileEntity.EntityCreationLock)
+                    {
+                        TileEntity.ByID.Clear();
+                        TileEntity.ByPosition.Clear();
+                        foreach (TileEntity te in savedTileEntities)
+                        {
+                            TileEntity.ByID[te.ID] = te;
+                            TileEntity.ByPosition[te.Position] = te;
+                        }
+                    }
+                }
+
+                Liquid.numLiquid = savedNumLiquid;
+                LiquidBuffer.numLiquidBuffer = savedNumLiquidBuffer;
+                WorldGen.gen = savedWorldGen;
                 Main.netMode = savedNetMode;
                 _isGeneratingStrip = false;
             }
+
+            if (!applied)
+                return;
 
             for (int i = 0; i < sliceCount; i++)
                 EnqueueSliceSave(stripStartSlice + i, slices[i]);

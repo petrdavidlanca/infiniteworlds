@@ -72,7 +72,7 @@ namespace infiniteworlds
 
         internal static bool ShiftCluster(WorldCluster cluster, int requestedSliceDelta)
         {
-            if (cluster == null || !cluster.Active || requestedSliceDelta == 0)
+            if (cluster == null || !cluster.Active || requestedSliceDelta == 0 || IsHardmodeGenerationActive)
                 return false;
 
             int dir = Math.Sign(requestedSliceDelta);
@@ -518,7 +518,7 @@ namespace infiniteworlds
 
         internal static bool ReloadClusterToOrigin(WorldCluster cluster, int newOrigin, bool forceReload = false, bool broadcast = true, bool flushCurrent = true)
         {
-            if (Main.netMode == NetmodeID.MultiplayerClient || cluster == null)
+            if (Main.netMode == NetmodeID.MultiplayerClient || cluster == null || IsHardmodeGenerationActive)
                 return false;
 
             bool allowNewGen = AllowNewContinentGeneration;

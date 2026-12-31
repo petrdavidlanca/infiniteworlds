@@ -91,6 +91,13 @@ namespace infiniteworlds
         private static readonly Queue<int> PendingHardmodeVStrips = new();
         private static readonly Queue<int> PendingProgressionOreStrips = new();
         private static bool _hardmodeVProcessed;
+        private static volatile bool _hardmodeGenPendingOrRunning;
+        private static volatile bool _hardmodeCallbackRunning;
+        private static int _hardmodePendingWaitTicks;
+        private static int _hardmodeGenPostDelayTicks;
+
+        internal static bool IsHardmodeGenerationActive =>
+            _hardmodeGenPendingOrRunning || _hardmodeCallbackRunning || WorldGen.IsGeneratingHardMode;
         private static int _lastSyncedAltarCount;
         private static int _lastSyncedThoriumLodestoneSpawns;
         private static int _lastSyncedThoriumValadiumSpawns;
@@ -586,11 +593,15 @@ namespace infiniteworlds
             LoadMultiplayerHooks();
             LoadVisualShiftHooks();
             On_WorldGen.GenerateWorld += HookGenerateWorld;
+            On_WorldGen.StartHardmode += HookStartHardmode;
+            On_WorldGen.smCallBack += HookHardmodeCallback;
         }
 
         public override void Unload()
         {
             On_WorldGen.GenerateWorld -= HookGenerateWorld;
+            On_WorldGen.StartHardmode -= HookStartHardmode;
+            On_WorldGen.smCallBack -= HookHardmodeCallback;
             SubworldLibraryCompat.Unload();
             MagicStorageCompat.Unload();
             FargosCompat.Unload();
@@ -626,6 +637,10 @@ namespace infiniteworlds
             PendingHardmodeVStrips.Clear();
             PendingProgressionOreStrips.Clear();
             _hardmodeVProcessed = false;
+            _hardmodeGenPendingOrRunning = false;
+            _hardmodeCallbackRunning = false;
+            _hardmodePendingWaitTicks = 0;
+            _hardmodeGenPostDelayTicks = 0;
             _lastSyncedAltarCount = 0;
             _lastSyncedThoriumLodestoneSpawns = 0;
             _lastSyncedThoriumValadiumSpawns = 0;
@@ -765,6 +780,10 @@ namespace infiniteworlds
             PendingHardmodeVStrips.Clear();
             PendingProgressionOreStrips.Clear();
             _hardmodeVProcessed = false;
+            _hardmodeGenPendingOrRunning = false;
+            _hardmodeCallbackRunning = false;
+            _hardmodePendingWaitTicks = 0;
+            _hardmodeGenPostDelayTicks = 0;
             _lastSyncedAltarCount = 0;
             _lastSyncedThoriumLodestoneSpawns = 0;
             _lastSyncedThoriumValadiumSpawns = 0;
@@ -1140,6 +1159,46 @@ namespace infiniteworlds
             FinalizeInfinityWorldAfterWorldGen(mainGenSw);
         }
 
+        private static void HookStartHardmode(On_WorldGen.orig_StartHardmode orig)
+        {
+            bool willStart = Main.netMode != NetmodeID.MultiplayerClient && !Main.hardMode;
+            if (willStart)
+            {
+                _hardmodeGenPendingOrRunning = true;
+                _hardmodePendingWaitTicks = 0;
+                _hardmodeGenPostDelayTicks = 15;
+            }
+
+            try
+            {
+                orig();
+                if (willStart && !Main.hardMode && !_hardmodeCallbackRunning && !WorldGen.IsGeneratingHardMode)
+                    _hardmodeGenPendingOrRunning = false;
+            }
+            catch
+            {
+                if (willStart && !_hardmodeCallbackRunning && !WorldGen.IsGeneratingHardMode)
+                    _hardmodeGenPendingOrRunning = false;
+                throw;
+            }
+        }
+
+        private static void HookHardmodeCallback(On_WorldGen.orig_smCallBack orig, object threadContext)
+        {
+            _hardmodeGenPendingOrRunning = true;
+            _hardmodeCallbackRunning = true;
+            try
+            {
+                orig(threadContext);
+            }
+            finally
+            {
+                _hardmodeCallbackRunning = false;
+                _hardmodeGenPendingOrRunning = false;
+                _hardmodeGenPostDelayTicks = 15;
+            }
+        }
+
         private static void FinalizeInfinityWorldAfterWorldGen(Stopwatch mainGenSw)
         {
             if (_isGeneratingStrip || SubworldLibraryCompat.IsSubworldActive)
@@ -1252,6 +1311,31 @@ namespace infiniteworlds
                 {
                     MapPersistenceSystem.TickProgressiveMapRebuild();
                 }
+                return;
+            }
+
+            // Never touch Main.tile, WorldGen.genRand, or slice buffers while vanilla's WorldGen.StartHardmode()
+            // background ThreadPool worker (smCallBack) is pending or running.
+            if (IsHardmodeGenerationActive)
+            {
+                if (_hardmodeGenPendingOrRunning && !_hardmodeCallbackRunning && !WorldGen.IsGeneratingHardMode)
+                {
+                    if (++_hardmodePendingWaitTicks >= 180)
+                    {
+                        _hardmodeGenPendingOrRunning = false;
+                        _hardmodePendingWaitTicks = 0;
+                    }
+                }
+                else
+                {
+                    _hardmodePendingWaitTicks = 0;
+                }
+                return;
+            }
+
+            if (_hardmodeGenPostDelayTicks > 0)
+            {
+                _hardmodeGenPostDelayTicks--;
                 return;
             }
 
